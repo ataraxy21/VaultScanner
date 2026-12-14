@@ -1,0 +1,2305 @@
+{
+  "Abyssal Axe": [
+    "Ngamahu's Flame",
+    "Starcaller"
+  ],
+  "Agate Amulet": [
+    "Eternal Damnation",
+    "Extractor Mentis",
+    "Shaper's Seed",
+    "The Aylardex",
+    "Voll's Devotion"
+  ],
+  "Amber Amulet": [
+    "Blood of Corruption",
+    "Bloodsoaked Medallion",
+    "The Anvil",
+    "Xoph's Blood",
+    "Xoph's Heart"
+  ],
+  "Ambush Mitts": [
+    "Abhorrent Interrogation",
+    "Architect's Hand",
+    "Slavedriver's Hand",
+    "Stormseeker"
+  ],
+  "Ambusher": [
+    "Goblinedge",
+    "Taproot",
+    "The Hidden Blade"
+  ],
+  "Amethyst Flask": [
+    "Atziri's Promise",
+    "Progenesis"
+  ],
+  "Amethyst Ring": [
+    "Blackflame",
+    "Circle of Nostalgia",
+    "Coiling Whisper",
+    "Death Rush",
+    "Ming's Heart",
+    "Original Sin",
+    "The Sundered Will"
+  ],
+  "Ancient Gauntlets": [
+    "Hateforge",
+    "Winds of Change"
+  ],
+  "Ancient Greaves": [
+    "Kahuturoa's Certainty",
+    "Redblade Tramplers"
+  ],
+  "Ancient Spirit Shield": [
+    "Kongming's Stratagem"
+  ],
+  "Antique Gauntlets": [
+    "Admiral's Arrogance",
+    "The Caged Mammoth"
+  ],
+  "Antique Greaves": [
+    "Torchoak Step"
+  ],
+  "Antique Rapier": [
+    "Ewar's Mirage"
+  ],
+  "Arcanist Gloves": [
+    "Grip of the Council",
+    "Replica Grip of the Council"
+  ],
+  "Arcanist Slippers": [
+    "Inya's Epiphany",
+    "Replica Inya's Epiphany"
+  ],
+  "Archon Kite Shield": [
+    "Broken Faith",
+    "Invictus Solaris",
+    "Prism Guardian",
+    "The Immortal Will",
+    "Unyielding Flame"
+  ],
+  "Ashbark Tincture": [
+    "Wildfire Phloem"
+  ],
+  "Assassin Bow": [
+    "Arborix",
+    "Chin Sol",
+    "Darkscorn"
+  ],
+  "Assassin's Boots": [
+    "Fenumus' Spinnerets",
+    "Replica Stampede",
+    "The Stampede"
+  ],
+  "Assassin's Garb": [
+    "Cospri's Will"
+  ],
+  "Assassin's Mitts": [
+    "Blasphemer's Grasp",
+    "Entropic Devastation",
+    "Snakebite",
+    "Storm's Gift"
+  ],
+  "Assembled Eye Jewel": [
+    "Reclaimed Malevolence"
+  ],
+  "Astral Plate": [
+    "Blunderbore",
+    "Death's Oath"
+  ],
+  "Astrolabe Amulet": [
+    "Venarius' Astrolabe"
+  ],
+  "Atoll Map": [
+    "Maelström of Chaos"
+  ],
+  "Auric Mace": [
+    "Callinellus Malleus"
+  ],
+  "Aventail Helmet": [
+    "Mindspiral"
+  ],
+  "Awl": [
+    "Wildslash"
+  ],
+  "Barbute Helmet": [
+    "Thrillsteel"
+  ],
+  "Baroque Round Shield": [
+    "Daresso's Courage"
+  ],
+  "Basalt Flask": [
+    "Dreadmaidens' Sacrament"
+  ],
+  "Basket Rapier": [
+    "Aurumvorax"
+  ],
+  "Bastard Sword": [
+    "Shiversting"
+  ],
+  "Bismuth Flask": [
+    "Oriath's End",
+    "The Wise Oak"
+  ],
+  "Black Maw Talisman": [
+    "Night's Hold"
+  ],
+  "Blasting Wand": [
+    "Replica Twyzel",
+    "Twyzel"
+  ],
+  "Blazing Arrow Quiver": [
+    "Blackgleam"
+  ],
+  "Blood Raiment": [
+    "Replica Eternity Shroud",
+    "Saqawal's Nest",
+    "The Eternity Shroud"
+  ],
+  "Blood Sceptre": [
+    "Cerberus Limb"
+  ],
+  "Blue Pearl Amulet": [
+    "Gloomfang"
+  ],
+  "Blunt Arrow Quiver": [
+    "Rearguard",
+    "The Shattered Divinity"
+  ],
+  "Bone Armour": [
+    "Bloodbond",
+    "Waxen Soul"
+  ],
+  "Bone Circlet": [
+    "Plume of Pursuit",
+    "Wraithlord"
+  ],
+  "Bone Crypt Map": [
+    "Olmec's Sanctum"
+  ],
+  "Bone Helmet": [
+    "Ancient Skull",
+    "Maw of Mischief"
+  ],
+  "Bone Ring": [
+    "Unwilling Embrace"
+  ],
+  "Boot Blade": [
+    "Widowmaker"
+  ],
+  "Boot Knife": [
+    "Replica Ungil's Gauche",
+    "Ungil's Gauche"
+  ],
+  "Branded Kite Shield": [
+    "Saffell's Frame"
+  ],
+  "Brass Maul": [
+    "Geofri's Baptism"
+  ],
+  "Brass Spirit Shield": [
+    "Sentari's Answer"
+  ],
+  "Broadhead Arrow Quiver": [
+    "Steelworm"
+  ],
+  "Bronze Gauntlets": [
+    "Giantsbane"
+  ],
+  "Bronze Sceptre": [
+    "Axiom Perpetuum"
+  ],
+  "Bronzescale Boots": [
+    "Lioneye's Paws",
+    "Replica Lioneye's Paws"
+  ],
+  "Bronzescale Gauntlets": [
+    "Slitherpinch",
+    "Vaal Caress"
+  ],
+  "Buckskin Tunic": [
+    "Ashrend"
+  ],
+  "Butcher Axe": [
+    "Actum"
+  ],
+  "Cabalist Regalia": [
+    "The Apostate"
+  ],
+  "Calling Wand": [
+    "Midnight Bargain",
+    "Replica Midnight Bargain"
+  ],
+  "Callous Mask": [
+    "Eye of Malice",
+    "The Tempest's Liberation",
+    "Veil of Flesh"
+  ],
+  "Cardinal Round Shield": [
+    "Vix Lunaris"
+  ],
+  "Carnal Armour": [
+    "Replica Restless Ward",
+    "Replica Shroud of the Lightless",
+    "Shroud of the Lightless",
+    "Stasis Prison",
+    "The Restless Ward"
+  ],
+  "Carnal Boots": [
+    "Corpsewalker",
+    "Dance of the Offered",
+    "Omeyocan"
+  ],
+  "Carnal Mitts": [
+    "Algor Mortis",
+    "Fenumus' Weave",
+    "Hand of the Lords",
+    "Soul Ascension",
+    "The Embalmer"
+  ],
+  "Carnal Sceptre": [
+    "Breath of the Council"
+  ],
+  "Cedar Tower Shield": [
+    "Trolltimber Spire"
+  ],
+  "Cemetery Map": [
+    "Hallowed Ground"
+  ],
+  "Chain Belt": [
+    "Ascent From Flesh",
+    "Bated Breath",
+    "Chain of Endurance",
+    "Chains of Emancipation",
+    "Coward's Chains",
+    "Coward's Legacy",
+    "Maligaro's Restraint",
+    "Replica Bated Breath",
+    "Saresh's Darkness",
+    "Solerai's Radiance"
+  ],
+  "Chain Gloves": [
+    "Shackles of the Wretched"
+  ],
+  "Champion Kite Shield": [
+    "Aegis Aurora"
+  ],
+  "Charan's Sword": [
+    "Oni-Goroshi"
+  ],
+  "Chiming Spirit Shield": [
+    "The Eternal Apple",
+    "The Scales of Justice"
+  ],
+  "Citadel Bow": [
+    "The Gluttonous Tide",
+    "Xoph's Inception",
+    "Xoph's Nurture"
+  ],
+  "Citrine Amulet": [
+    "Daresso's Salute",
+    "Eye of Innocence",
+    "Retaliation Charm",
+    "The Felbog Fang",
+    "The Jinxed Juju"
+  ],
+  "Clasped Boots": [
+    "Sundance"
+  ],
+  "Clasped Mitts": [
+    "Aukuna's Will",
+    "Shadows and Dust"
+  ],
+  "Cleaver": [
+    "Dreadarc"
+  ],
+  "Close Helmet": [
+    "The Baron"
+  ],
+  "Cloth Belt": [
+    "Arn's Anguish",
+    "Bound Fate",
+    "Ceinture of Benevolence",
+    "Graven's Secret",
+    "Nevalius Inheritance",
+    "Olesya's Delight",
+    "Perandus Blazon",
+    "Replica Soul Tether",
+    "Soul Tether",
+    "Soulthirst",
+    "Sunblast",
+    "The Arkhon's Tools",
+    "The Druggery",
+    "The Torrent's Reclamation",
+    "Unholy Accomplice"
+  ],
+  "Clutching Talisman": [
+    "Blightwell"
+  ],
+  "Cobalt Jewel": [
+    "Apex Mode",
+    "Brute Force Solution",
+    "Combat Focus",
+    "Dead Reckoning",
+    "Emperor's Wit",
+    "Energy From Within",
+    "Fertile Mind",
+    "Fevered Mind",
+    "Forbidden Flesh",
+    "Fortress Covenant",
+    "Grand Spectrum",
+    "Healthy Mind",
+    "Melding of the Flesh",
+    "Nadir Mode",
+    "Powerlessness",
+    "Primordial Harmony",
+    "Rational Doctrine",
+    "Reckless Defence",
+    "Replica Powerlessness",
+    "Replica Reckless Defence",
+    "Tempered Mind",
+    "The Balance of Terror",
+    "The Blue Dream",
+    "The Blue Nightmare",
+    "To Dust",
+    "Transcendent Mind",
+    "Unending Hunger",
+    "Witchbane"
+  ],
+  "Coiled Staff": [
+    "Xirgil's Crank"
+  ],
+  "Colossal Mana Flask": [
+    "Wellwater Phylactery"
+  ],
+  "Colossal Tower Shield": [
+    "Ahn's Heritage",
+    "Dawnbreaker"
+  ],
+  "Colosseum Plate": [
+    "Pragmatism"
+  ],
+  "Compound Spiked Shield": [
+    "Maligaro's Lens"
+  ],
+  "Conjurer Boots": [
+    "Rainbowstride"
+  ],
+  "Conjurer Gloves": [
+    "Voidbringer"
+  ],
+  "Conquest Chainmail": [
+    "Kingsguard"
+  ],
+  "Copper Plate": [
+    "Solaris Lorica"
+  ],
+  "Coral Amulet": [
+    "Araku Tiki",
+    "Ikiaho's Promise",
+    "Tainted Pact",
+    "Tavukai",
+    "The Primordial Chain"
+  ],
+  "Coral Ring": [
+    "Kaom's Sign",
+    "Sibyl's Lament",
+    "Winterweave"
+  ],
+  "Coronal Maul": [
+    "The Desecrated Chalice",
+    "The Sacred Chalice"
+  ],
+  "Corrugated Buckler": [
+    "Great Old One's Ward"
+  ],
+  "Corsair Sword": [
+    "Ichimonji"
+  ],
+  "Courtyard Map": [
+    "The Vinktar Square"
+  ],
+  "Crimson Jewel": [
+    "Atziri's Reign",
+    "Bloodnotch",
+    "Combat Focus",
+    "Dissolution of the Flesh",
+    "Efficient Training",
+    "Emperor's Might",
+    "Energised Armour",
+    "Firesong",
+    "Forbidden Flame",
+    "Fragility",
+    "Grand Spectrum",
+    "Immutable Force",
+    "Inertia",
+    "Inspired Learning",
+    "Might of the Meek",
+    "Primordial Might",
+    "Rain of Splinters",
+    "Replica Fragility",
+    "Replica Primordial Might",
+    "Split Personality",
+    "Tempered Flesh",
+    "The Adorned",
+    "The Red Dream",
+    "The Red Nightmare",
+    "Thread of Hope",
+    "Transcendent Flesh"
+  ],
+  "Crimson Round Shield": [
+    "Shattershard"
+  ],
+  "Crude Bow": [
+    "Silverbranch",
+    "Widowhail"
+  ],
+  "Crusader Boots": [
+    "Death's Door"
+  ],
+  "Crusader Chainmail": [
+    "Ambu's Charge",
+    "Replica Ambu's Charge"
+  ],
+  "Crusader Gloves": [
+    "Hands of the High Templar",
+    "Repentance",
+    "Shaper's Touch"
+  ],
+  "Crusader Plate": [
+    "Lioneye's Vision",
+    "The Iron Fortress"
+  ],
+  "Cryonic Ring": [
+    "The Will of Tul"
+  ],
+  "Crystal Belt": [
+    "Auxium",
+    "The Burden of Truth"
+  ],
+  "Crystal Sceptre": [
+    "Nycta's Lantern",
+    "The Supreme Truth"
+  ],
+  "Cursed Crypt Map": [
+    "The Coward's Trial"
+  ],
+  "Cutlass": [
+    "Severed in Sleep",
+    "United in Dream"
+  ],
+  "Cutthroat's Garb": [
+    "Bronn's Lithe"
+  ],
+  "Death Bow": [
+    "Death's Harp",
+    "Iron Commander",
+    "Replica Iron Commander"
+  ],
+  "Decimation Bow": [
+    "Infractem",
+    "Replica Infractem"
+  ],
+  "Decorative Axe": [
+    "Relentless Fury"
+  ],
+  "Deerskin Boots": [
+    "Deerstalker"
+  ],
+  "Deerskin Gloves": [
+    "Maligaro's Virtuosity"
+  ],
+  "Deicide Mask": [
+    "Heretic's Veil"
+  ],
+  "Demon Dagger": [
+    "Festering Resentment",
+    "Vulconus"
+  ],
+  "Desert Brigandine": [
+    "Lightning Coil"
+  ],
+  "Despot Axe": [
+    "Debeon's Dirge",
+    "Kingmaker"
+  ],
+  "Destiny Leather": [
+    "Queen of the Forest"
+  ],
+  "Destroyer Regalia": [
+    "The Coming Calamity"
+  ],
+  "Devout Chainmail": [
+    "The Fourth Vow"
+  ],
+  "Diamond Flask": [
+    "Coralito's Signature"
+  ],
+  "Diamond Ring": [
+    "Gifts from Above",
+    "Grattus Signet",
+    "Replica Gifts from Above",
+    "Romira's Banquet"
+  ],
+  "Dragonscale Boots": [
+    "Annihilation's Approach",
+    "Darkray Vectors"
+  ],
+  "Dragonscale Gauntlets": [
+    "Surgebinders"
+  ],
+  "Dread Maul": [
+    "Voidhome"
+  ],
+  "Dream Mace": [
+    "Flesh-Eater",
+    "The Monastery Bell"
+  ],
+  "Driftwood Wand": [
+    "Lifesprig"
+  ],
+  "Dunes Map": [
+    "Pillars of Arun",
+    "Replica Pillars of Arun"
+  ],
+  "Dusk Blade": [
+    "Ephemeral Edge"
+  ],
+  "Ebony Tower Shield": [
+    "Chernobog's Pillar",
+    "Replica Tukohama's Fortress",
+    "Tukohama's Fortress"
+  ],
+  "Eelskin Boots": [
+    "Orbala's Stand"
+  ],
+  "Eelskin Gloves": [
+    "Great Old One's Tentacles"
+  ],
+  "Elder Sword": [
+    "Innsbury Edge",
+    "Replica Innsbury Edge"
+  ],
+  "Elegant Ringmail": [
+    "Geofri's Sanctuary",
+    "Loreweave",
+    "Replica Loreweave"
+  ],
+  "Elegant Round Shield": [
+    "The Oppressor",
+    "The Squire"
+  ],
+  "Elegant Sword": [
+    "Lakishu's Blade",
+    "The Goddess Scorned"
+  ],
+  "Embroidered Gloves": [
+    "Vixen's Entrapment"
+  ],
+  "Enameled Buckler": [
+    "Mutewind Pennant"
+  ],
+  "Engraved Greatsword": [
+    "Rakiata's Dance"
+  ],
+  "Enthalpic Ring": [
+    "The Will of Xoph"
+  ],
+  "Estoc": [
+    "Daresso's Passion"
+  ],
+  "Etched Greatsword": [
+    "Edge of Madness"
+  ],
+  "Eternal Burgonet": [
+    "Usurper's Penance"
+  ],
+  "Eternal Sword": [
+    "Beltimber Blade",
+    "Dreamfeather",
+    "Grelwood Shank",
+    "Replica Dreamfeather"
+  ],
+  "Exquisite Blade": [
+    "Fleshrender",
+    "Skysunder",
+    "The Sword of Ages"
+  ],
+  "Exquisite Leather": [
+    "Hide of the Vendigo",
+    "Kintsugi",
+    "Yriel's Fostering"
+  ],
+  "Eye Gouger": [
+    "The Covetous Dark"
+  ],
+  "Ezomyte Axe": [
+    "Replica Wings of Entropy",
+    "Sinvicta's Mettle",
+    "Wings of Entropy"
+  ],
+  "Ezomyte Blade": [
+    "Kondo's Pride",
+    "The Living Blade"
+  ],
+  "Ezomyte Burgonet": [
+    "Abyssus",
+    "Cowl of the Thermophile",
+    "Howlcrack",
+    "Replica Abyssus"
+  ],
+  "Ezomyte Dagger": [
+    "Cold Iron Point",
+    "Replica Cold Iron Point"
+  ],
+  "Ezomyte Spiked Shield": [
+    "Perepiteia"
+  ],
+  "Ezomyte Staff": [
+    "Cane of Unravelling",
+    "Soulwrest",
+    "The Fulcrum"
+  ],
+  "Ezomyte Tower Shield": [
+    "Cowards' Wail",
+    "The Anticipation",
+    "The Surrender"
+  ],
+  "Faithful Helmet": [
+    "Subsume the Source",
+    "The Hallowed Monarch"
+  ],
+  "Familial Contract": [
+    "Contract: Heart of Glory"
+  ],
+  "Faun's Horn": [
+    "Eclipse Solaris"
+  ],
+  "Feathered Arrow Quiver": [
+    "Asphyxia's Wrath",
+    "Saemus' Gift"
+  ],
+  "Festival Mask": [
+    "Leer Cast",
+    "Replica Leer Cast"
+  ],
+  "Fiend Dagger": [
+    "Arakaali's Fang",
+    "The Consuming Dark"
+  ],
+  "Fingerless Silk Gloves": [
+    "Black Zenith"
+  ],
+  "Fishing Rod": [
+    "Reefbane",
+    "Song of the Sirens"
+  ],
+  "Flaying Knife": [
+    "Mightflay"
+  ],
+  "Fleshripper": [
+    "Spinesnatch"
+  ],
+  "Fluted Bascinet": [
+    "Crest of Desire"
+  ],
+  "Formless Ring": [
+    "Lost Unity"
+  ],
+  "Foul Staff": [
+    "The Broken Elegy",
+    "The Winds of Fate"
+  ],
+  "Fright Claw": [
+    "Mortem Morsu"
+  ],
+  "Fugitive Boots": [
+    "Inextricable Fate"
+  ],
+  "Full Dragonscale": [
+    "Daresso's Defiance"
+  ],
+  "Full Wyrmscale": [
+    "Belly of the Beast"
+  ],
+  "Gavel": [
+    "Cameria's Avarice",
+    "Cameria's Maul",
+    "Mjölner"
+  ],
+  "Gemstone Sword": [
+    "Fate of the Vaal",
+    "Story of the Vaal"
+  ],
+  "General's Brigandine": [
+    "Rigwald's Hunt"
+  ],
+  "Ghastly Eye Jewel": [
+    "Amanamu's Gaze",
+    "Destructive Aspiration"
+  ],
+  "Gilded Sallet": [
+    "Deidbell"
+  ],
+  "Girded Tower Shield": [
+    "Svalinn"
+  ],
+  "Gladiator Plate": [
+    "The Brass Dome"
+  ],
+  "Gladius": [
+    "Scaeva",
+    "The Iron Mass"
+  ],
+  "Glorious Plate": [
+    "Kaom's Heart",
+    "Perfidy",
+    "Replica Kaom's Heart"
+  ],
+  "Gnarled Branch": [
+    "Fencoil",
+    "Replica Blood Thorn",
+    "Replica Fencoil",
+    "The Blood Thorn"
+  ],
+  "Goat's Horn": [
+    "Abberath's Horn",
+    "Ashcaller"
+  ],
+  "Goathide Boots": [
+    "Abberath's Hooves",
+    "Victario's Flight"
+  ],
+  "Goathide Gloves": [
+    "Hrimsorrow"
+  ],
+  "Gold Amulet": [
+    "Perquil's Toe",
+    "Replica Winterheart",
+    "The Ignomon",
+    "The Untouched Soul",
+    "The Utmost",
+    "Winterheart"
+  ],
+  "Gold Flask": [
+    "Wine of the Prophet"
+  ],
+  "Gold Ring": [
+    "Andvarius",
+    "Ixchel's Temptation",
+    "The Bandit Lord's Band",
+    "The Highwayman",
+    "Ventor's Gamble"
+  ],
+  "Golden Buckler": [
+    "Atziri's Reflection"
+  ],
+  "Golden Mask": [
+    "The Three Dragons",
+    "Willclash"
+  ],
+  "Golden Plate": [
+    "Craiceann's Carapace",
+    "Greed's Embrace"
+  ],
+  "Goliath Gauntlets": [
+    "Empire's Grasp",
+    "The Celestial Brace"
+  ],
+  "Goliath Greaves": [
+    "Craiceann's Tracks",
+    "The Tempest Rising"
+  ],
+  "Graceful Sword": [
+    "Nametaker"
+  ],
+  "Grand Mana Flask": [
+    "Zerphi's Last Breath"
+  ],
+  "Granite Flask": [
+    "Lion's Roar",
+    "Replica Rumi's Concoction",
+    "Rumi's Concoction"
+  ],
+  "Great Crown": [
+    "Forbidden Shako",
+    "Geofri's Crest",
+    "Lightpoacher"
+  ],
+  "Great Helmet": [
+    "Replica Veil of the Night",
+    "Veil of the Night"
+  ],
+  "Great Mallet": [
+    "Chober Chaber",
+    "Replica Trypanon",
+    "Trypanon"
+  ],
+  "Greater Mana Flask": [
+    "Doedre's Elixir"
+  ],
+  "Greatwolf Talisman": [
+    "Eyes of the Greatwolf"
+  ],
+  "Grinning Fetish": [
+    "Earendel's Embrace",
+    "Replica Earendel's Embrace"
+  ],
+  "Gut Ripper": [
+    "Advancing Fortress",
+    "Ornament of the East",
+    "Replica Advancing Fortress"
+  ],
+  "Hallowed Hybrid Flask": [
+    "The Writhing Jar"
+  ],
+  "Harbinger Bow": [
+    "Nuro's Harp",
+    "Slivertongue"
+  ],
+  "Harlequin Mask": [
+    "Farrul's Bite",
+    "Mind of the Council",
+    "The Unblinking Eye"
+  ],
+  "Harmonic Spirit Shield": [
+    "Malachai's Loop"
+  ],
+  "Headsman Axe": [
+    "The Blood Reaper"
+  ],
+  "Heavy Arrow Quiver": [
+    "Scorpion's Call"
+  ],
+  "Heavy Belt": [
+    "Belt of the Deceiver",
+    "Bisco's Leash",
+    "Doryani's Invitation",
+    "Dyadian Dawn",
+    "Kaom's Binding",
+    "Mageblood",
+    "Meginord's Girdle",
+    "Mother's Embrace",
+    "Replica Siegebreaker",
+    "Siegebreaker",
+    "String of Servitude",
+    "Survivor's Guilt"
+  ],
+  "Hellion's Paw": [
+    "Bloodseeker",
+    "Law of the Wilds"
+  ],
+  "Highborn Staff": [
+    "Martyr of Innocence",
+    "Witchhunter's Judgment"
+  ],
+  "Highland Blade": [
+    "Rigwald's Charge"
+  ],
+  "Holy Chainmail": [
+    "Voll's Protector"
+  ],
+  "Hubris Circlet": [
+    "Crown of Eyes",
+    "Eber's Unification",
+    "Indigon",
+    "Ylfeban's Trickery"
+  ],
+  "Hydrascale Boots": [
+    "Gamblesprint",
+    "Saqawal's Talons"
+  ],
+  "Hydrascale Gauntlets": [
+    "Breathstealer",
+    "Farrul's Pounce",
+    "Gravebind"
+  ],
+  "Hypnotic Eye Jewel": [
+    "Baleful Dominion",
+    "Kurgal's Gaze"
+  ],
+  "Imbued Wand": [
+    "Corpse Rose"
+  ],
+  "Imperial Bow": [
+    "Lioneye's Glare",
+    "Replica Windripper",
+    "Windripper",
+    "Wing of the Wyvern"
+  ],
+  "Imperial Claw": [
+    "Hand of Thought and Motion",
+    "Hand of Wisdom and Action",
+    "Touch of Anguish"
+  ],
+  "Imperial Maul": [
+    "Tidebreaker"
+  ],
+  "Imperial Skean": [
+    "Divinarius",
+    "White Wind"
+  ],
+  "Imperial Staff": [
+    "Agnerod East",
+    "Agnerod North",
+    "Agnerod South",
+    "Agnerod West",
+    "Jiquani's Potential",
+    "The Yielding Mortality"
+  ],
+  "Infernal Axe": [
+    "Dyadus"
+  ],
+  "Infernal Sword": [
+    "Echoforge",
+    "Oro's Sacrifice",
+    "Replica Oro's Sacrifice",
+    "Starforge",
+    "Voidforge"
+  ],
+  "Iron Circlet": [
+    "Asenath's Mark",
+    "Wreath of Phrecia"
+  ],
+  "Iron Flask": [
+    "Elixir of the Unbroken Circle",
+    "Olroth's Resolve",
+    "Starlight Chalice",
+    "Vorana's Preparation"
+  ],
+  "Iron Gauntlets": [
+    "Lochtonial Caress"
+  ],
+  "Iron Hat": [
+    "Ezomyte Peak"
+  ],
+  "Iron Mask": [
+    "Malachai's Simula"
+  ],
+  "Iron Ring": [
+    "Blackheart",
+    "Circle of Guilt",
+    "Icefang Orbit",
+    "Le Heup of All",
+    "Prospero's Protection",
+    "The Warden's Brand",
+    "Venopuncture"
+  ],
+  "Iron Staff": [
+    "Dying Breath",
+    "Pillar of the Caged God",
+    "Realmshaper"
+  ],
+  "Ironscale Boots": [
+    "Dusktoe"
+  ],
+  "Ironscale Gauntlets": [
+    "Flesh and Spirit"
+  ],
+  "Ironwood Buckler": [
+    "Kiloava's Bluster"
+  ],
+  "Ironwood Tincture": [
+    "Mightblood Ire"
+  ],
+  "Jade Amulet": [
+    "Hyrri's Truth",
+    "Karui Ward",
+    "Rashkaldor's Patience",
+    "Replica Hyrri's Truth",
+    "Replica Karui Ward",
+    "The Halcyon",
+    "The Pandemonius",
+    "Willowgift"
+  ],
+  "Jade Hatchet": [
+    "The Screaming Eagle"
+  ],
+  "Jagged Foil": [
+    "Fidelitas' Spike"
+  ],
+  "Jagged Maul": [
+    "Quecholli"
+  ],
+  "Jasper Chopper": [
+    "Replica Harvest",
+    "The Harvest"
+  ],
+  "Jewelled Foil": [
+    "Cospri's Malice"
+  ],
+  "Jingling Spirit Shield": [
+    "Light of Lunaris"
+  ],
+  "Judgement Staff": [
+    "Atziri's Rule",
+    "Bane of the Apostate",
+    "Hegemony's Era",
+    "Legacy of the Rose",
+    "Pledge of Hands",
+    "The Grey Spire"
+  ],
+  "Karui Chopper": [
+    "Kaom's Primacy"
+  ],
+  "Karui Maul": [
+    "Marohi Erqi"
+  ],
+  "Karui Sceptre": [
+    "Death's Hand",
+    "Maata's Teaching",
+    "Replica Maata's Teaching"
+  ],
+  "Kinetic Wand": [
+    "Moonsorrow",
+    "Piscator's Vigil"
+  ],
+  "Lacewood Spirit Shield": [
+    "Manastorm"
+  ],
+  "Lacquered Buckler": [
+    "Azadi Crest",
+    "Mistwall",
+    "Replica Mistwall"
+  ],
+  "Lacquered Garb": [
+    "Cloak of Defiance",
+    "Victario's Influence"
+  ],
+  "Lacquered Helmet": [
+    "Black Sun Crest",
+    "The Fledgling"
+  ],
+  "Laminated Kite Shield": [
+    "Replica Victario's Charity",
+    "Victario's Charity"
+  ],
+  "Lapis Amulet": [
+    "Choir of the Storm",
+    "Doedre's Tongue",
+    "Khatal's Geyser",
+    "Khatal's Weeping",
+    "Marylene's Fallacy",
+    "Stone of Lazhwar",
+    "Tear of Purity",
+    "The Ephemeral Bond",
+    "Voice of the Storm"
+  ],
+  "Large Cluster Jewel": [
+    "Voices"
+  ],
+  "Large Hybrid Flask": [
+    "Divination Distillate"
+  ],
+  "Lathi": [
+    "The Searing Touch"
+  ],
+  "Latticed Ringmail": [
+    "Icetomb"
+  ],
+  "Leather Belt": [
+    "Bear's Girdle",
+    "Cyclopean Coil",
+    "Gluttony",
+    "Headhunter",
+    "Hyperboreus",
+    "Immortal Flesh",
+    "Leash of Oblation",
+    "Pyroshock Clasp",
+    "Replica Headhunter",
+    "Screams of the Desiccated",
+    "Umbilicus Immortalis",
+    "Wurm's Molt"
+  ],
+  "Leather Cap": [
+    "Goldrim"
+  ],
+  "Leather Hood": [
+    "Heatshiver",
+    "Replica Heatshiver"
+  ],
+  "Legion Boots": [
+    "Gang's Momentum",
+    "March of the Legion"
+  ],
+  "Legion Gloves": [
+    "Null and Void",
+    "Offering to the Serpent"
+  ],
+  "Legion Sword": [
+    "Hyaon's Fury",
+    "The Saviour",
+    "The Surging Thoughts"
+  ],
+  "Lich's Circlet": [
+    "The Dark Monarch"
+  ],
+  "Lion Pelt": [
+    "Obscurantis"
+  ],
+  "Lion Sword": [
+    "Doomsower",
+    "The Golden Charlatan"
+  ],
+  "Long Bow": [
+    "Storm Cloud"
+  ],
+  "Lunaris Circlet": [
+    "Doedre's Scorn"
+  ],
+  "Maelström Staff": [
+    "Disintegrator",
+    "Duskdawn",
+    "Replica Duskdawn",
+    "Taryn's Shiver"
+  ],
+  "Magistrate Crown": [
+    "Craiceann's Chitin",
+    "Crown of the Tyrant",
+    "Mask of the Spirit Drinker",
+    "Mask of the Stitched Demon",
+    "Mask of the Tribunal"
+  ],
+  "Majestic Plate": [
+    "Utula's Hunger"
+  ],
+  "Maple Round Shield": [
+    "The Flawed Refuge"
+  ],
+  "Maraketh Bow": [
+    "The Bane of Hope",
+    "The Flame of Hope"
+  ],
+  "Marble Amulet": [
+    "Bloodgrip",
+    "Bonemeld"
+  ],
+  "Martyr Gloves": [
+    "Hand of Heresy"
+  ],
+  "Maze Map": [
+    "Doryani's Machinarium"
+  ],
+  "Meatgrinder": [
+    "Brain Rattler"
+  ],
+  "Medium Cluster Jewel": [
+    "Megalomaniac"
+  ],
+  "Mesh Boots": [
+    "Wake of Destruction"
+  ],
+  "Mesh Gloves": [
+    "The Hand of Phrecia",
+    "Triad Grip"
+  ],
+  "Midnight Blade": [
+    "Ahn's Might",
+    "Razor of the Seventh Sun",
+    "Rigwald's Command"
+  ],
+  "Military Staff": [
+    "Tremor Rod"
+  ],
+  "Mind Cage": [
+    "Hale Negator",
+    "Rime Gaze",
+    "Scold's Bridle"
+  ],
+  "Mirrored Spiked Shield": [
+    "Font of Thunder",
+    "Leper's Alms"
+  ],
+  "Moon Temple Map": [
+    "The Twilight Temple"
+  ],
+  "Moonstone Ring": [
+    "Anathema",
+    "Heartbound Loop",
+    "Shavronne's Revelation",
+    "Tawhanuku's Timing",
+    "Timeclasp",
+    "Valyrium"
+  ],
+  "Mosaic Kite Shield": [
+    "Rise of the Phoenix"
+  ],
+  "Murder Boots": [
+    "Bubonic Trail",
+    "Replica Voidwalker",
+    "Voidwalker"
+  ],
+  "Murder Mitts": [
+    "Machina Mitts",
+    "Malachai's Mark",
+    "Thunderfist"
+  ],
+  "Murderous Eye Jewel": [
+    "Festering Vengeance",
+    "Tecrod's Gaze"
+  ],
+  "Museum Map": [
+    "The Putrid Cloister"
+  ],
+  "Mycelium Core": [
+    "Putrid Seed"
+  ],
+  "Nailed Fist": [
+    "Last Resort",
+    "Replica Last Resort"
+  ],
+  "Nameless Ring": [
+    "The Hateful Accuser",
+    "The Queller of Minds",
+    "The Selfish Shepherd"
+  ],
+  "Naval Contract": [
+    "Contract: Death to Darnaw"
+  ],
+  "Necromancer Circlet": [
+    "Chitus' Apex",
+    "Fenumus' Toxins",
+    "Sandstorm Visage",
+    "The Devouring Diadem"
+  ],
+  "Necromancer Silks": [
+    "Fleshcrafter",
+    "Vis Mortis"
+  ],
+  "Necropolis Map": [
+    "Death and Taxes"
+  ],
+  "Nightmare Bascinet": [
+    "Devoto's Devotion",
+    "The Bringer of Rain"
+  ],
+  "Nightmare Mace": [
+    "Nebuloch"
+  ],
+  "Nubuck Boots": [
+    "Goldwyrm"
+  ],
+  "Nubuck Gloves": [
+    "Oskarm"
+  ],
+  "Oakbranch Tincture": [
+    "The Battle Within"
+  ],
+  "Occultist's Vestment": [
+    "Shavronne's Wrappings"
+  ],
+  "Omen Wand": [
+    "Apep's Rage",
+    "Obliteration"
+  ],
+  "Onyx Amulet": [
+    "Ashes of the Stars",
+    "Astramentis",
+    "Aul's Uprising",
+    "Carnage Heart",
+    "Crystallised Omniscience",
+    "Eye of Chayula",
+    "Hinekora's Sight",
+    "Impresence",
+    "Leadership's Price",
+    "Presence of Chayula",
+    "Replica Dragonfang's Flight",
+    "Replica Hinekora's Sight",
+    "Solstice Vigil",
+    "Stranglegasp",
+    "The Eternal Struggle",
+    "Yoke of Suffering"
+  ],
+  "Opal Ring": [
+    "Mark of the Shaper",
+    "Polaric Devastation",
+    "Stormfire",
+    "The Unseen Hue"
+  ],
+  "Opal Sceptre": [
+    "Balefire"
+  ],
+  "Opal Wand": [
+    "Replica Tulfall",
+    "Tulborn",
+    "Tulfall"
+  ],
+  "Organic Ring": [
+    "The Will of Uul-Netol"
+  ],
+  "Ornate Mace": [
+    "Frostbreath",
+    "Replica Frostbreath"
+  ],
+  "Ornate Quiver": [
+    "Maloney's Mechanism",
+    "Replica Maloney's Mechanism"
+  ],
+  "Ornate Ringmail": [
+    "Lightbane Raiment"
+  ],
+  "Ornate Sword": [
+    "Queen's Decree"
+  ],
+  "Overgrown Shrine Map": [
+    "Acton's Nightmare"
+  ],
+  "Pagan Wand": [
+    "Mystic Refractor"
+  ],
+  "Painted Buckler": [
+    "Kaltenhalt"
+  ],
+  "Painted Tower Shield": [
+    "Redblade Banner"
+  ],
+  "Paladin Crown": [
+    "Refuge in Isolation"
+  ],
+  "Paua Amulet": [
+    "Atziri's Foible",
+    "Defiance of Destiny",
+    "Replica Atziri's Foible",
+    "Sacrificial Heart",
+    "Sidhebreath",
+    "Zerphi's Heart"
+  ],
+  "Paua Ring": [
+    "Doedre's Damning",
+    "Fated End",
+    "Perandus Signet",
+    "Praxis",
+    "Replica Doedre's Damning",
+    "Soulbound"
+  ],
+  "Penetrating Arrow Quiver": [
+    "Drillneck"
+  ],
+  "Pig-Faced Bascinet": [
+    "The Devourer of Minds"
+  ],
+  "Piledriver": [
+    "Tawhoa's Felling"
+  ],
+  "Pine Buckler": [
+    "Crest of Perandus"
+  ],
+  "Pinnacle Tower Shield": [
+    "Lioneye's Remorse",
+    "Magna Eclipsis"
+  ],
+  "Plague Mask": [
+    "Curtain Call"
+  ],
+  "Plank Kite Shield": [
+    "Springleaf"
+  ],
+  "Plate Vest": [
+    "Bramblejack"
+  ],
+  "Plated Greaves": [
+    "Stormcharger"
+  ],
+  "Platinum Kris": [
+    "Mark of the Doubting Knight"
+  ],
+  "Platinum Sceptre": [
+    "Singularity"
+  ],
+  "Poleaxe": [
+    "Wideswing"
+  ],
+  "Polished Spiked Shield": [
+    "Zeel's Amplifier"
+  ],
+  "Praetor Crown": [
+    "Ahn's Contempt",
+    "Malachai's Vision",
+    "Memory Vault",
+    "Viridi's Veil",
+    "Voll's Vision"
+  ],
+  "Preventative Contract": [
+    "Contract: Breaking the Unbreakable"
+  ],
+  "Primal Arrow Quiver": [
+    "The Poised Prism",
+    "Voidfletcher"
+  ],
+  "Primordial Staff": [
+    "Femurs of the Saints",
+    "The Burden of Shadows"
+  ],
+  "Prismatic Jewel": [
+    "Bound By Destiny",
+    "Emperor's Mastery",
+    "Sublime Vision",
+    "The Anima Stone",
+    "The Light of Meaning",
+    "Watcher's Eye"
+  ],
+  "Prismatic Ring": [
+    "Circle of Ambition",
+    "Lori's Lantern",
+    "Precursor's Emblem",
+    "The Taming",
+    "Thief's Torment",
+    "Zana's Ingenuity"
+  ],
+  "Prismatic Tincture": [
+    "Sap of the Seasons"
+  ],
+  "Promenade Map": [
+    "Hall of Grandmasters"
+  ],
+  "Prophecy Wand": [
+    "Grace of the Goddess",
+    "Void Battery"
+  ],
+  "Prophet Crown": [
+    "Crown of the Inward Eye",
+    "Speaker's Wreath",
+    "The Brine Crown",
+    "The Broken Crown"
+  ],
+  "Quarterstaff": [
+    "The Annihilating Light"
+  ],
+  "Quartz Flask": [
+    "Forbidden Taste",
+    "Soul Catcher",
+    "Soul Ripper"
+  ],
+  "Quicksilver Flask": [
+    "Rotgut"
+  ],
+  "Ranger Bow": [
+    "Hopeshredder",
+    "Null's Inclination"
+  ],
+  "Raven Mask": [
+    "The Gull"
+  ],
+  "Rawhide Boots": [
+    "Seven-League Step"
+  ],
+  "Rawhide Tower Shield": [
+    "Lycosidae"
+  ],
+  "Reaver Helmet": [
+    "Blood Price"
+  ],
+  "Reaver Sword": [
+    "Hiltless",
+    "The Dancing Dervish"
+  ],
+  "Recurve Bow": [
+    "Roth's Reach"
+  ],
+  "Regicide Mask": [
+    "Akoya's Gaze",
+    "Crown of the Pale King",
+    "Gorgon's Gaze"
+  ],
+  "Reinforced Greaves": [
+    "Windscream"
+  ],
+  "Reinforced Tower Shield": [
+    "Titucius' Span"
+  ],
+  "Ring": [
+    "Kalandra's Touch"
+  ],
+  "Ritual Sceptre": [
+    "Brutus' Lead Sprinkler"
+  ],
+  "Riveted Boots": [
+    "Ralakesh's Impatience"
+  ],
+  "Riveted Gloves": [
+    "Command of the Pit"
+  ],
+  "Rock Breaker": [
+    "Clayshaper"
+  ],
+  "Rotfeather Talisman": [
+    "Natural Hierarchy"
+  ],
+  "Rotted Round Shield": [
+    "Wheel of the Stormsail"
+  ],
+  "Royal Axe": [
+    "Rigwald's Savagery"
+  ],
+  "Royal Bow": [
+    "Doomfletch"
+  ],
+  "Royal Burgonet": [
+    "Echoes of Creation",
+    "The Formless Flame",
+    "The Formless Inferno"
+  ],
+  "Royal Sceptre": [
+    "Cadigan's Authority",
+    "The Black Cane"
+  ],
+  "Royal Skean": [
+    "Heartbreaker",
+    "Replica Heartbreaker"
+  ],
+  "Royal Staff": [
+    "The Stormheart"
+  ],
+  "Ruby Amulet": [
+    "Star of Wraeclast"
+  ],
+  "Ruby Flask": [
+    "Coruscating Elixir",
+    "Dying Sun"
+  ],
+  "Ruby Ring": [
+    "Ahkeli's Meadow",
+    "Ahkeli's Mountain",
+    "Ahkeli's Valley",
+    "Circle of Anguish",
+    "Emberwake",
+    "Mokou's Embrace",
+    "Ngamahu's Sign",
+    "Precursor's Emblem",
+    "Replica Emberwake",
+    "Warrior's Legacy"
+  ],
+  "Runic Crown": [
+    "Cadigan's Crown"
+  ],
+  "Runic Gages": [
+    "Nightgrip"
+  ],
+  "Runic Gauntlets": [
+    "Medved's Challenge"
+  ],
+  "Runic Helm": [
+    "Faithguard"
+  ],
+  "Runic Sabatons": [
+    "Vorana's March"
+  ],
+  "Runic Sollerets": [
+    "Olroth's Charge"
+  ],
+  "Rusted Sword": [
+    "Redbeak"
+  ],
+  "Rustic Sash": [
+    "Faminebind",
+    "Feastbind",
+    "Prismweave",
+    "Replica Prismweave",
+    "The Retch"
+  ],
+  "Sabre": [
+    "The Princess"
+  ],
+  "Sacrificial Garb": [
+    "Atziri's Splendour",
+    "Shadowstitch"
+  ],
+  "Sadist Garb": [
+    "Doppelgänger Guise",
+    "Inpulsa's Broken Heart",
+    "Tinkerskin"
+  ],
+  "Sage Wand": [
+    "Relic of the Pact",
+    "Shade of Solaris",
+    "Unlight Extant"
+  ],
+  "Sage's Robe": [
+    "Dialla's Malefaction",
+    "Zahndethus' Cassock"
+  ],
+  "Saint's Hauberk": [
+    "Doryani's Prototype",
+    "Sporeguard",
+    "The Ivory Tower"
+  ],
+  "Saintly Chainmail": [
+    "Chains of Command",
+    "Incandescent Heart"
+  ],
+  "Samite Gloves": [
+    "Kalisa's Grace",
+    "Replica Kalisa's Grace"
+  ],
+  "Samnite Helmet": [
+    "Hrimnor's Resolve"
+  ],
+  "Sanctified Life Flask": [
+    "Blood of the Karui"
+  ],
+  "Sanctified Mana Flask": [
+    "Lavianga's Spirit",
+    "Replica Lavianga's Spirit"
+  ],
+  "Sapphire Flask": [
+    "Taste of Hate"
+  ],
+  "Sapphire Ring": [
+    "Call of the Void",
+    "Circle of Fear",
+    "Dream Fragments",
+    "Precursor's Emblem",
+    "Pyre",
+    "Replica Tasalio's Sign",
+    "Snakepit",
+    "Tasalio's Sign",
+    "Uzaza's Meadow",
+    "Uzaza's Mountain",
+    "Uzaza's Valley"
+  ],
+  "Satin Gloves": [
+    "Allelopathy",
+    "Demon Stitcher",
+    "Replica Allelopathy"
+  ],
+  "Satin Slippers": [
+    "Scornflux"
+  ],
+  "Savant's Robe": [
+    "Cloak of Tawm'r Isley",
+    "Garb of the Ephemeral"
+  ],
+  "Scholar Boots": [
+    "Shavronne's Pace"
+  ],
+  "Scholar's Robe": [
+    "Cloak of Flame"
+  ],
+  "Seaglass Amulet": [
+    "Whispers of Infinity"
+  ],
+  "Searching Eye Jewel": [
+    "Extinguishing Grasp",
+    "Ulaman's Gaze"
+  ],
+  "Secutor Helm": [
+    "Skullhead"
+  ],
+  "Sentinel Jacket": [
+    "Dendrobate",
+    "Expedition's End"
+  ],
+  "Serpentine Staff": [
+    "Cane of Kulemak",
+    "Sire of Shards"
+  ],
+  "Serpentscale Boots": [
+    "Mutewind Whispersteps"
+  ],
+  "Serpentscale Gauntlets": [
+    "Haemophilia"
+  ],
+  "Serrated Arrow Quiver": [
+    "Craghead"
+  ],
+  "Shackled Boots": [
+    "Veruso's Ambition"
+  ],
+  "Shadow Axe": [
+    "Reaper's Pursuit"
+  ],
+  "Shadow Sceptre": [
+    "Bitterdream",
+    "Replica Bitterdream",
+    "The Dark Seer"
+  ],
+  "Shagreen Boots": [
+    "Replica Three-step Assault",
+    "Temptation Step",
+    "Three-step Assault"
+  ],
+  "Shagreen Gloves": [
+    "Painseeker"
+  ],
+  "Sharkskin Boots": [
+    "The Blood Dance"
+  ],
+  "Sharkskin Tunic": [
+    "The Rat Cage"
+  ],
+  "Sharktooth Arrow Quiver": [
+    "Ahuana's Bite",
+    "Hyrri's Bite"
+  ],
+  "Shore Map": [
+    "Mao Kun"
+  ],
+  "Short Bow": [
+    "Quill Rain",
+    "Replica Quill Rain"
+  ],
+  "Siege Axe": [
+    "Soul Taker"
+  ],
+  "Siege Helmet": [
+    "Kaom's Command"
+  ],
+  "Silk Gloves": [
+    "Asenath's Gentle Touch"
+  ],
+  "Silk Slippers": [
+    "Bones of Ullr",
+    "Replica Bones of Ullr"
+  ],
+  "Silken Hood": [
+    "Cowl of the Cryophile",
+    "Saqawal's Flock",
+    "Starkonja's Head"
+  ],
+  "Silken Vest": [
+    "Ghostwrithe"
+  ],
+  "Silver Flask": [
+    "Cinderswallow Urn",
+    "Kiara's Determination"
+  ],
+  "Simple Robe": [
+    "Skin of the Lords",
+    "Skin of the Loyal",
+    "Tabula Rasa",
+    "Thousand Ribbons"
+  ],
+  "Sinner Tricorne": [
+    "Alpha's Howl",
+    "Assailum",
+    "Replica Alpha's Howl"
+  ],
+  "Skinning Knife": [
+    "Goredrill"
+  ],
+  "Slaughter Knife": [
+    "Bino's Kitchen Knife"
+  ],
+  "Sledgehammer": [
+    "Hrimnor's Hymn"
+  ],
+  "Slink Boots": [
+    "Atziri's Step",
+    "Doryani's Delusion",
+    "Farrul's Chase"
+  ],
+  "Slink Gloves": [
+    "Mercenary's Lot"
+  ],
+  "Small Cluster Jewel": [
+    "Calamitous Visions",
+    "Kitava's Teachings",
+    "Natural Affinity",
+    "One With Nothing",
+    "The Front Line",
+    "The Interrogation",
+    "The Siege"
+  ],
+  "Solaris Circlet": [
+    "Cowl of the Ceraunophile",
+    "Flamesight",
+    "Galesight",
+    "Thundersight",
+    "Wilma's Requital"
+  ],
+  "Soldier Boots": [
+    "Alberon's Warpath",
+    "Replica Alberon's Warpath"
+  ],
+  "Soldier Gloves": [
+    "Saqawal's Winds",
+    "Southbound"
+  ],
+  "Soldier Helmet": [
+    "Honourhome"
+  ],
+  "Somatic Wand": [
+    "The Poet's Pen"
+  ],
+  "Sorcerer Boots": [
+    "Doryani's Delusion",
+    "Skyforth",
+    "Steppan Eard"
+  ],
+  "Sovereign Spiked Shield": [
+    "Qotra's Regulator"
+  ],
+  "Spectral Axe": [
+    "The Grey Wind"
+  ],
+  "Spidersilk Robe": [
+    "Replica Covenant",
+    "Soul Mantle",
+    "The Covenant"
+  ],
+  "Spike-Point Arrow Quiver": [
+    "Replica Soul Strike",
+    "Soul Strike"
+  ],
+  "Spiked Club": [
+    "Gorebreaker"
+  ],
+  "Spiked Gloves": [
+    "Ceaseless Feast"
+  ],
+  "Spine Bow": [
+    "Reach of the Council",
+    "Voltaxic Rift"
+  ],
+  "Spiny Round Shield": [
+    "Bitter Instinct"
+  ],
+  "Spiraled Wand": [
+    "Reverberation Rod",
+    "Storm Prison"
+  ],
+  "Sporebloom Tincture": [
+    "Grasping Nightshade"
+  ],
+  "Stealth Boots": [
+    "Garukhan's Flight",
+    "Sin Trek"
+  ],
+  "Steel Circlet": [
+    "Maw of Conquest",
+    "Sudden Dawn"
+  ],
+  "Steel Gauntlets": [
+    "Meginord's Vise"
+  ],
+  "Steel Kite Shield": [
+    "Emperor's Vigilance",
+    "Mahuxotl's Machination"
+  ],
+  "Steel Ring": [
+    "Betrayal's Sting",
+    "Mark of the Elder",
+    "Woespike"
+  ],
+  "Steelhead": [
+    "Jorrhast's Blacksteel"
+  ],
+  "Steelscale Gauntlets": [
+    "Aurseize",
+    "Tombfist"
+  ],
+  "Steelwood Bow": [
+    "The Crimson Storm"
+  ],
+  "Stibnite Flask": [
+    "Replica Witchfire Brew",
+    "Sin's Rebirth",
+    "Witchfire Brew"
+  ],
+  "Stiletto": [
+    "Bloodplay",
+    "Replica Bloodplay"
+  ],
+  "Strand Map": [
+    "Whakawairua Tuahu"
+  ],
+  "Strapped Boots": [
+    "Nomic's Storm"
+  ],
+  "Strapped Mitts": [
+    "Facebreaker"
+  ],
+  "Studded Belt": [
+    "Ryslatha's Coil",
+    "The Magnate",
+    "Ynda's Stand"
+  ],
+  "Studded Round Shield": [
+    "The Deep One's Hide"
+  ],
+  "Stygian Vise": [
+    "Darkness Enthroned"
+  ],
+  "Sulphur Flask": [
+    "Bottled Faith",
+    "Replica Sorrow of the Divine",
+    "The Overflowing Chalice",
+    "The Sorrow of the Divine"
+  ],
+  "Sun Leather": [
+    "Briskwrap"
+  ],
+  "Supreme Spiked Shield": [
+    "Jaws of Agony"
+  ],
+  "Synaptic Ring": [
+    "The Will of Esh"
+  ],
+  "Synthesised Map": [
+    "Altered Distant Memory",
+    "Augmented Distant Memory",
+    "Cortex",
+    "Replica Cortex",
+    "Rewritten Distant Memory",
+    "Twisted Distant Memory"
+  ],
+  "Tarnished Spirit Shield": [
+    "Brinerot Flag",
+    "Matua Tupuna"
+  ],
+  "Teak Round Shield": [
+    "The Ghastly Theatre"
+  ],
+  "Temple Map": [
+    "Poorjoy's Asylum",
+    "Replica Poorjoy's Asylum"
+  ],
+  "Terror Claw": [
+    "Rive",
+    "The Scourge"
+  ],
+  "Terror Maul": [
+    "Kongor's Undying Rage",
+    "Replica Kongor's Undying Rage"
+  ],
+  "Thresher Claw": [
+    "Cybil's Paw"
+  ],
+  "Throat Stabber": [
+    "The Wasp Nest"
+  ],
+  "Tiger Sword": [
+    "Terminus Est"
+  ],
+  "Timeless Jewel": [
+    "Brutal Restraint",
+    "Elegant Hubris",
+    "Glorious Vanity",
+    "Heroic Tragedy",
+    "Lethal Pride",
+    "Militant Faith"
+  ],
+  "Timeworn Claw": [
+    "Al Dhih"
+  ],
+  "Titan Gauntlets": [
+    "Craiceann's Pincers",
+    "Kaom's Spirit",
+    "Veruso's Battering Rams"
+  ],
+  "Titan Greaves": [
+    "Doryani's Delusion",
+    "Kaom's Roots",
+    "Replica Red Trail",
+    "The Infinite Pursuit",
+    "The Red Trail"
+  ],
+  "Titanium Spirit Shield": [
+    "Bitterbind Point",
+    "Rathpith Globe"
+  ],
+  "Tomahawk": [
+    "Moonbender's Wing"
+  ],
+  "Topaz Flask": [
+    "Vessel of Vinktar"
+  ],
+  "Topaz Ring": [
+    "Astral Projector",
+    "Circle of Regret",
+    "Kikazaru",
+    "Nimis",
+    "Precursor's Emblem",
+    "Putembo's Meadow",
+    "Putembo's Mountain",
+    "Putembo's Valley",
+    "Storm Secret",
+    "Valako's Sign"
+  ],
+  "Tornado Wand": [
+    "Shimmeron"
+  ],
+  "Torturer Garb": [
+    "Servant of Decay"
+  ],
+  "Trapper Boots": [
+    "Brinerot Whalers"
+  ],
+  "Tribal Circlet": [
+    "Mark of the Red Covenant"
+  ],
+  "Tricorne": [
+    "Fairgraves' Tricorne"
+  ],
+  "Triumphant Lamellar": [
+    "Cherrubim's Maleficence",
+    "Farrul's Fur",
+    "Replica Farrul's Fur"
+  ],
+  "Turquoise Amulet": [
+    "Badge of the Brotherhood",
+    "Fury Valve",
+    "Haunting Memories",
+    "Maligaro's Cruelty",
+    "Replica Badge of the Brotherhood",
+    "Ungil's Harmony",
+    "Victario's Acuity",
+    "Warped Timepiece"
+  ],
+  "Twilight Blade": [
+    "Prismatic Eclipse"
+  ],
+  "Twilight Regalia": [
+    "Mantle of Dreams"
+  ],
+  "Two-Point Arrow Quiver": [
+    "Rigwald's Quills",
+    "Skirmish"
+  ],
+  "Two-Stone Ring": [
+    "Berek's Grip",
+    "Berek's Pass",
+    "Berek's Respite",
+    "Call of the Brotherhood",
+    "Precursor's Emblem",
+    "Rigwald's Crest"
+  ],
+  "Two-Toned Boots": [
+    "Beacon of Madness"
+  ],
+  "Tyrant's Sekhem": [
+    "Sign of the Sin Eater",
+    "The Sands of Time"
+  ],
+  "Underground River Map": [
+    "Caer Blaidd, Wolfpack's Den"
+  ],
+  "Underground Sea Map": [
+    "Oba's Cursed Trove"
+  ],
+  "Unset Amulet": [
+    "Uul-Netol's Vow"
+  ],
+  "Unset Ring": [
+    "Angler's Plait",
+    "Brinerot Mark",
+    "Essence Worm",
+    "Malachai's Artifice",
+    "Mark of Submission",
+    "Mutewind Seal",
+    "Profane Proxy",
+    "Redblade Band",
+    "Replica Malachai's Artifice",
+    "Replica Voideye",
+    "Rotblood Promise",
+    "Squirming Terror",
+    "The Hungry Loop",
+    "The Pariah",
+    "Triumvirate Authority",
+    "Vivinsect",
+    "Voideye"
+  ],
+  "Ursine Pelt": [
+    "Rat's Nest"
+  ],
+  "Vaal Axe": [
+    "Atziri's Disfavour",
+    "Hezmana's Bloodlust",
+    "Uul-Netol's Embrace",
+    "Uul-Netol's Kiss"
+  ],
+  "Vaal Blade": [
+    "Rebuke of the Vaal",
+    "Varunastra"
+  ],
+  "Vaal Buckler": [
+    "Thousand Teeth Temu"
+  ],
+  "Vaal Claw": [
+    "Allure",
+    "Essentia Sanguis",
+    "Replica Allure"
+  ],
+  "Vaal Gauntlets": [
+    "Atziri's Acuity",
+    "Doryani's Fist",
+    "Replica Atziri's Acuity"
+  ],
+  "Vaal Greaves": [
+    "Dawnstrider"
+  ],
+  "Vaal Hatchet": [
+    "Jack, the Axe"
+  ],
+  "Vaal Mask": [
+    "Fractal Thoughts",
+    "Glimpse of Chaos",
+    "The Vertex"
+  ],
+  "Vaal Pyramid Map": [
+    "Vaults of Atziri"
+  ],
+  "Vaal Rapier": [
+    "Paradoxica",
+    "Replica Paradoxica"
+  ],
+  "Vaal Regalia": [
+    "The Beast Fur Shawl",
+    "The Queen's Hunger"
+  ],
+  "Vaal Sceptre": [
+    "Doon Cuebiyari",
+    "Doryani's Catalyst",
+    "Yaomac's Accord"
+  ],
+  "Vaal Spirit Shield": [
+    "Apep's Slumber",
+    "Apep's Supremacy",
+    "Esh's Mirror",
+    "Esh's Visage"
+  ],
+  "Vanguard Belt": [
+    "Binds of Bloody Vengeance",
+    "Perseverance",
+    "The Tides of Time"
+  ],
+  "Varnished Coat": [
+    "Carcass Jack",
+    "The Admiral"
+  ],
+  "Velvet Gloves": [
+    "Doedre's Tenure"
+  ],
+  "Velvet Slippers": [
+    "Wondertrap"
+  ],
+  "Vengeful Contract": [
+    "Contract: The Twins"
+  ],
+  "Vermillion Ring": [
+    "Enmity's Embrace"
+  ],
+  "Vigilante Contract": [
+    "Contract: The Slaver King"
+  ],
+  "Vile Arrow Quiver": [
+    "Maloney's Nightfall",
+    "Spinehail"
+  ],
+  "Vile Staff": [
+    "The Whispering Ice"
+  ],
+  "Vine Circlet": [
+    "Crown of Thorns"
+  ],
+  "Viridian Jewel": [
+    "Ancestral Vision",
+    "Careful Planning",
+    "Chill of Corruption",
+    "Combat Focus",
+    "Emperor's Cunning",
+    "Fluid Motion",
+    "Grand Spectrum",
+    "Hidden Potential",
+    "Impossible Escape",
+    "Intuitive Leap",
+    "Lioneye's Fall",
+    "Pacifism",
+    "Primordial Eminence",
+    "Pure Talent",
+    "Quickening Covenant",
+    "Replica Pacifism",
+    "Seething Fury",
+    "Self-Flagellation",
+    "Stormshroud",
+    "Tempered Spirit",
+    "The Golden Rule",
+    "The Green Dream",
+    "The Green Nightmare",
+    "Transcendent Spirit",
+    "Unnatural Instinct"
+  ],
+  "Visored Sallet": [
+    "The Trickster's Smile"
+  ],
+  "Void Axe": [
+    "Kitava's Feast"
+  ],
+  "Void Sceptre": [
+    "Augyre",
+    "Mon'tregul's Grasp",
+    "Nebulis",
+    "Replica Nebulis"
+  ],
+  "Walnut Spirit Shield": [
+    "Ordered Fate"
+  ],
+  "War Buckler": [
+    "Chalice of Horrors"
+  ],
+  "War Hammer": [
+    "Brightbeak",
+    "Lavianga's Wisdom"
+  ],
+  "War Sword": [
+    "Replica Tempestuous Steel",
+    "The Tempestuous Steel"
+  ],
+  "Waxed Garb": [
+    "Seven Teachings"
+  ],
+  "Wereclaw Talisman": [
+    "Rigwald's Curse"
+  ],
+  "Whalebone Rapier": [
+    "The Goddess Bound"
+  ],
+  "Widowsilk Robe": [
+    "Doedre's Skin",
+    "Fenumus' Shroud",
+    "Infernal Mantle"
+  ],
+  "Wild Leather": [
+    "Foxshade"
+  ],
+  "Wolf Pelt": [
+    "Elevore"
+  ],
+  "Woodsplitter": [
+    "Limbsplit"
+  ],
+  "Wool Gloves": [
+    "Sadima's Touch"
+  ],
+  "Wool Shoes": [
+    "Wanderlust"
+  ],
+  "Wrapped Mitts": [
+    "Ondar's Clasp"
+  ],
+  "Wyrmscale Boots": [
+    "Legacy of Fury"
+  ],
+  "Wyrmscale Doublet": [
+    "Gruthkul's Pelt"
+  ],
+  "Wyrmscale Gauntlets": [
+    "Tanu Ahi",
+    "Wyrmsign"
+  ],
+  "Zealot Gloves": [
+    "Hand of the Fervent",
+    "Replica Volkuur's Guidance",
+    "Volkuur's Guidance"
+  ],
+  "Zealot Helmet": [
+    "Kitava's Thirst",
+    "Ravenous Passion"
+  ],
+  "Zodiac Leather": [
+    "Hyrri's Ire",
+    "Replica Hyrri's Ire",
+    "Replica Perfect Form",
+    "The Perfect Form",
+    "The Snowblind Grace"
+  ]
+}
