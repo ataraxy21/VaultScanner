@@ -3,7 +3,10 @@ import tempfile
 from pathlib import Path
 
 from openpyxl import load_workbook
-from ledger import Reward, atomic_output, export_data, item_rows, merge_scan, read_log, update_item, vault_type, write_exports
+from ledger import (
+    Reward, atomic_output, export_data, item_rows, log_snapshot, merge_scan, read_log,
+    save_json, update_item, vault_type, write_exports,
+)
 from ocr import Catalog, stack_quantity
 
 names = json.loads((Path(__file__).resolve().parents[1] / "items.json").read_text())
@@ -80,6 +83,19 @@ with tempfile.TemporaryDirectory() as work:
     assert tuple(cell.value for cell in workbook["Items"][1]) == ("Vault Type", "Item 1", "Item 2", "Item 3", "Item 4")
     write_exports(folder, data)
     assert load_workbook(folder / "Vault Scanner.xlsx")["Items"].max_row == len(data) + 1
+    active_source = {**state, "fill_exit_name": True}
+    pending = log_snapshot(active_source)
+    with log.open("ab") as file:
+        file.write(event("Coastal Hideout", 8))
+    read_log(log, pending)
+    assert pending["visits"][-1]["exit_area"] == "Coastal Hideout"
+    assert active_source["visits"][-1]["exit_area"] == "Hideout"
+    assert active_source["revision"] + 1 == pending["revision"]
+    assert active_source["fill_exit_name"] is True
+    internal = folder / "state.json"
+    save_json(internal, pending, compact=True)
+    assert json.loads(internal.read_text(encoding="utf-8")) == pending
+    assert original.read_bytes() == before
 
 for label, expected in [("Reflecting Mist", "Scholar's Vault"), ("Greater Spell Cascade Support", "Arkhon's Vault"),
                         ("Vaal Fireball", "Zealot's Vault")]:

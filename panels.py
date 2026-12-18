@@ -1,4 +1,5 @@
 """Use the reliquary's bright header text on a dark plaque to locate OCR crops."""
+from collections import OrderedDict
 from dataclasses import dataclass
 import re
 
@@ -110,32 +111,46 @@ def extrema_filter(image, select, border):
     return filtered.crop((2, 2, image.width + 2, image.height + 2))
 
 
+@dataclass(frozen=True)
+class PanelFrame:
+    image: Image.Image
+    channels: tuple[Image.Image, ...]
+    ratio: float
+
+
+def panel_frame(image):
+    ratio = min(1, 1500 / max(image.size))
+    size = max(1, round(image.width * ratio)), max(1, round(image.height * ratio))
+    frame = image if image.mode == "RGB" else image.convert("RGB")
+    if frame.size != size:
+        frame = frame.resize(size, Image.Resampling.BOX)
+    return PanelFrame(frame, frame.split(), ratio)
+
+
 class PanelLocator:
     def __init__(self):
         self.size = None
         self.confirmed = []
+        self.header_reads = OrderedDict()
 
-    def candidates(self, image):
+    def candidates(self, image, view=None):
+        view = view if view is not None else panel_frame(image)
+        frame = view.image
         if self.size != image.size:
             self.size = image.size
             self.confirmed = []
-            ratio = min(1, 1500 / max(image.size))
-            self.reduced_size = max(1, round(image.width * ratio)), max(1, round(image.height * ratio))
-            self.bridge = max(9, round(min(self.reduced_size) * 0.014)) // 2
+            self.bridge = max(9, round(min(frame.size) * 0.014)) // 2
 
-        frame = image.convert("RGB") if image.mode != "RGB" else image
-        if frame.size != self.reduced_size:
-            frame = frame.resize(self.reduced_size, Image.Resampling.BOX)
         gray = frame.convert("L")
-        red, green, blue = frame.split()
+        red, green, blue = view.channels
         background = extrema_filter(gray, ImageChops.darker, 255)
         background = extrema_filter(background, ImageChops.lighter, 0)
         contrast = ImageChops.subtract(gray, background)
         warm = ImageChops.subtract(red, ImageChops.darker(green, blue))
         ink = ImageChops.darker(gray.point(BRIGHT), contrast.point(CONTRAST))
         ink = ImageChops.darker(ink, warm.point(PALE))
-        scale_x = image.width / self.reduced_size[0]
-        scale_y = image.height / self.reduced_size[1]
+        scale_x = image.width / frame.width
+        scale_y = image.height / frame.height
         found = []
         for box in connected_boxes(ink, self.bridge):
             x, y, right, bottom = box

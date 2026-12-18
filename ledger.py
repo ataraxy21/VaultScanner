@@ -94,9 +94,12 @@ def atomic_output(path, mode, encoding=None):
         raise
 
 
-def save_json(path, value):
+def save_json(path, value, *, compact=False):
     with atomic_output(path, "w", encoding="utf-8") as file:
-        json.dump(value, file, ensure_ascii=False, indent=2)
+        if compact:
+            file.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+        else:
+            json.dump(value, file, ensure_ascii=False, indent=2)
         file.write("\n")
 
 
@@ -122,6 +125,17 @@ def vault_type(vault, catalog):
         if is_gem(name, catalog) and name not in VAULTS["Arkhon's Vault"]:
             matches.add("Zealot's Vault")
     return next(iter(matches)) if len(matches) == 1 else UNCLASSIFIED
+
+
+def log_snapshot(state):
+    # Zone transitions can change the active visit and correct the last exit
+    # area. The other saved records and the reward rows are read-only here.
+    snapshot = {**state, "visits": state["visits"].copy()}
+    if (active := state.get("active")) is not None:
+        snapshot["active"] = active.copy()
+    if snapshot["visits"]:
+        snapshot["visits"][-1] = snapshot["visits"][-1].copy()
+    return snapshot
 
 
 def read_log(path, state, *, archive_only=None):
@@ -330,15 +344,17 @@ def write_exports(folder, data):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Items"
-    sheet.append(["Vault Type", "Item 1", "Item 2", "Item 3", "Item 4"])
+    headings = ["Vault Type", "Item 1", "Item 2", "Item 3", "Item 4"]
+    sheet.append(headings)
     item_alignment = Alignment(wrap_text=True, vertical="top")
-    for vault in data:
+    for row_index, vault in enumerate(data, 2):
         labels = [f"{item['item_name']} × {item['item_quantity']}" for item in vault["items"]]
         # Keep every recorded reward on its visit's row if scans accumulate extra entries.
         if len(labels) > 4:
             labels[3:] = ["\n".join(labels[3:])]
         sheet.append([vault["vault_type"], *labels])
-        for cell in sheet[sheet.max_row]:
+        for column_index in range(1, len(headings) + 1):
+            cell = sheet.cell(row=row_index, column=column_index)
             if cell.data_type in ("f", "e"):
                 cell.data_type = "s"
             if cell.column > 1 and cell.value is not None:

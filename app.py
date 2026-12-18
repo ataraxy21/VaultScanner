@@ -3,6 +3,7 @@ import copy
 import ctypes
 from ctypes import wintypes
 import json
+import logging
 import os
 from pathlib import Path
 import queue
@@ -13,16 +14,17 @@ import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from desktop import capture_game as capture_windows_game
+from desktop import ReusableWindowCapture, capture_game as capture_windows_game
 from ledger import (
-    UNCLASSIFIED, VAULTS, export_data, is_gem, item_display_name, item_rows,
+    UNCLASSIFIED, VAULTS, export_data, is_gem, item_display_name, item_rows, log_snapshot,
     merge_scan, read_log, remove_item, resume_tracking, save_json, untracked_session,
     update_item, vault_type, write_exports,
 )
 from ocr import Catalog, Engine, scan_reliquaries
 from prices import Estimate, MarketCache, RETRY_DELAY, estimates, feeds_for_vault
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+LOG = logging.getLogger(__name__)
 LINUX = sys.platform.startswith("linux")
 DATA = (Path(os.getenv("XDG_CONFIG_HOME", str(Path.home() / ".config"))) if LINUX
         else Path(os.getenv("LOCALAPPDATA", str(Path.home())))) / "VaultScanner"
@@ -95,6 +97,9 @@ def listen_hotkey(events, scan_key, dashboard_key, stop):
         return listen_x11_hotkeys(events, scan_key, dashboard_key, stop)
     user = ctypes.windll.user32
     shortcuts = {1: ("scan", scan_key), 2: ("dashboard", dashboard_key)}
+    user.MsgWaitForMultipleObjects.argtypes = (wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE),
+                                               wintypes.BOOL, wintypes.DWORD, wintypes.DWORD)
+    user.MsgWaitForMultipleObjects.restype = wintypes.DWORD
     msg = wintypes.MSG()
     user.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)
     status = {}
@@ -105,7 +110,11 @@ def listen_hotkey(events, scan_key, dashboard_key, stop):
             registered.append(identifier)
     events.put(("hotkeys", status))
     try:
-        while not stop.wait(0.015):
+        while not stop.is_set():
+            # Wake when a registered hotkey arrives. The timeout lets settings
+            # changes stop the listener even when its message queue is empty.
+            if user.MsgWaitForMultipleObjects(0, None, False, 50, 0x0080) == 0xFFFFFFFF:
+                stop.wait(0.015)
             while user.PeekMessageW(ctypes.byref(msg), None, 0x0312, 0x0312, 1):
                 events.put((shortcuts[msg.wParam][0], time.perf_counter()))
     finally:
@@ -123,12 +132,73 @@ def import_previous_data():
             save_json(destination, saved)
 
 
-def capture_game():
+def capture_game(analyze=None, *, reuse=None):
     if LINUX:
         from linux_desktop import capture_game as capture_x11_game
 
-        return capture_x11_game()
-    return capture_windows_game()
+        image = capture_x11_game()
+        return analyze(image) if analyze is not None else image
+    return capture_windows_game(analyze, reuse=reuse)
+
+
+class UiEvents(queue.Queue):
+    """Wake the X11 Tk event loop even when its window is hidden."""
+    def __init__(self):
+        super().__init__()
+        self.lock = threading.Lock()
+        self.signal = None
+        self.detach = None
+
+    def put(self, item, block=True, timeout=None):
+        super().put(item, block, timeout)
+        with self.lock:
+            if self.signal is not None:
+                self.signal()
+
+    def attach(self, root, callback):
+        signal, detach = self.pipe_signal(root, callback)
+        with self.lock:
+            self.signal, self.detach = signal, detach
+            if not self.empty():
+                signal()
+
+    @staticmethod
+    def pipe_signal(root, callback):
+        receive, send = os.pipe()
+        os.set_blocking(receive, False)
+        os.set_blocking(send, False)
+
+        def drain(_fd, _mask):
+            os.read(receive, 65536)
+            callback()
+
+        def signal():
+            try:
+                os.write(send, b"\x00")
+            except BlockingIOError:
+                pass  # The pipe is already readable.
+
+        def detach():
+            try:
+                root.deletefilehandler(receive)
+            finally:
+                os.close(receive)
+                os.close(send)
+
+        try:
+            root.createfilehandler(receive, tk.READABLE, drain)
+        except BaseException:
+            os.close(receive)
+            os.close(send)
+            raise
+        return signal, detach
+
+    def close(self):
+        with self.lock:
+            self.signal = None
+            detach, self.detach = self.detach, None
+        if detach is not None:
+            detach()
 
 
 class App:
@@ -151,12 +221,14 @@ class App:
         self.state = self.saved_state if self.settings["track_data"] else untracked_session(self.saved_state)
         self.market = MarketCache()
         self.price_job = self.price_result = self.price_view = None
-        self.events = queue.Queue()
+        self.events = UiEvents()
+        self.event_wakeup = False
         self.pending = None
         self.pending_tracking = None
         self.scan_started = None
         self.capture_source = None
         self.scan_progress = None
+        self.window_capture = ReusableWindowCapture() if not LINUX else None
         self.hotkeys = {}
         self.overlay = None
         self.overlay_id = None
@@ -186,7 +258,7 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.request_quit if LINUX else self.minimize_to_tray)
         if not LINUX:
             root.bind("<Unmap>", self.on_unmap, add="+")
-        if self.settings["log"]:
+        if LINUX and self.settings["log"]:
             root.withdraw()
         style = ttk.Style(root)
         style.theme_use("clam")
@@ -225,7 +297,9 @@ class App:
         self.export_status = self.label(root)
         self.export_status.pack(fill="x", pady=(6, 0))
         self.start_hotkey()
+        LOG.info("Starting the tray")
         self.start_tray()
+        LOG.info("Reading the initial vault state")
         self.tick()
 
     def start_tray(self):
@@ -285,9 +359,20 @@ class App:
 
     def commit(self, state):
         if self.settings["track_data"]:
-            save_json(self.state_path, state)
+            save_json(self.state_path, state, compact=True)
             self.saved_state = state
         self.state = state
+
+    def enable_event_wakeup(self):
+        try:
+            self.events.attach(self.root, self.event_tick)
+        except (OSError, tk.TclError):
+            return  # Keep the regular queue poll if native notification is unavailable.
+        self.event_wakeup = True
+
+    def event_tick(self):
+        if self.event_wakeup:
+            self.tick(periodic=False)
 
     def poll_log(self):
         self.log_ok = False
@@ -296,20 +381,27 @@ class App:
             self.log.configure(text="Choose Path of Exile’s Client.txt in Options.")
             return
         try:
-            state = copy.deepcopy(self.state)
+            state = log_snapshot(self.state)
             if self.settings["track_data"]:
                 read_log(Path(path), state)
             else:
                 previous = self.saved_state.get("active", {}).get("id", "")
                 read_log(Path(path), state, archive_only=previous)
             if state != self.state:
-                self.commit(state)
+                # Save real zone changes together with their log offset. Chat
+                # alone can be reread harmlessly if the app stops before a save.
+                previous_cursor = self.state.get("cursor") or {}
+                log_replaced = previous_cursor.get("identity") != state["cursor"]["identity"]
+                if log_replaced or {**self.state, "cursor": state["cursor"]} != state:
+                    self.commit(state)
+                else:
+                    self.state = state
             self.log_ok = True
             self.log.configure(text=f"Client.txt · {state.get('area', 'waiting for an area entry')}")
         except OSError as error:
             self.log.configure(text=f"Client.txt unavailable · {error}")
 
-    def tick(self):
+    def tick(self, *, periodic=True):
         now = time.monotonic()
         refresh = now >= self.next_log_poll
         if refresh:
@@ -350,15 +442,19 @@ class App:
         if refresh:
             self.refresh()
         if self.quitting and not self.pending and not self.exporting:
+            self.event_wakeup = False
+            self.events.close()
             self.root.destroy()
             return
-        self.root.after(30, self.tick)
+        if periodic:
+            self.root.after(200 if self.event_wakeup else 15, self.tick)
 
     def request_quit(self):
         self.quitting = True
         self.next_export = 0
         if self.price_job:
             self.price_job[1].set()
+        self.root.after_idle(lambda: self.tick(periodic=False))
 
     def refresh(self):
         scan_key = self.settings["hotkey"]
@@ -430,14 +526,49 @@ class App:
         label.pack()
         vault = self.find_vault(self.state, self.pending)
         arkhon_vault = bool(vault and vault_type(vault, self.names) == "Arkhon's Vault")
-        self.worker("ocr", lambda: scan_reliquaries(self.engine, capture_game(), self.catalog, threshold,
-                                                    arkhon_vault=arkhon_vault))
+
+        def read_rewards():
+            capture_started = time.perf_counter()
+
+            def analyze(image):
+                ocr_started = time.perf_counter()
+                if self.engine is None:
+                    LOG.info("Initializing Tesseract for the first scan")
+                    self.engine = Engine(ASSETS, parallel_fallback=True)
+                    LOG.info("Tesseract initialized")
+                scan_info = {}
+                items, unmatched, cards = scan_reliquaries(
+                    self.engine, image, self.catalog, threshold, arkhon_vault=arkhon_vault, scan_info=scan_info,
+                )
+                return (
+                    items, unmatched, cards, ocr_started - capture_started,
+                    time.perf_counter() - ocr_started, scan_info["path"],
+                )
+
+            return capture_game(analyze, reuse=self.window_capture)
+
+        self.worker("ocr", read_rewards)
 
     def find_vault(self, state, vault_id):
         active = state.get("active")
         if active and active["id"] == vault_id:
             return active
         return next((v for v in reversed(state["visits"]) if v["id"] == vault_id), None)
+
+    def vault_for_update(self, vault_id):
+        state = self.state
+        active = state.get("active")
+        if active and active["id"] == vault_id:
+            vault = copy.deepcopy(active)
+            return {**state, "active": vault}, vault
+        visits = state["visits"]
+        for index in range(len(visits) - 1, -1, -1):
+            if visits[index]["id"] == vault_id:
+                vault = copy.deepcopy(visits[index])
+                updated_visits = visits.copy()
+                updated_visits[index] = vault
+                return {**state, "visits": updated_visits}, vault
+        return state, None
 
     def finish_scan(self, result):
         vault_id, self.pending = self.pending, None
@@ -456,12 +587,11 @@ class App:
         if tracking is not None and tracking != self.settings["track_data"]:
             self.show_scan_status("Tracking changed during the scan. Scan again to use the new setting.")
             return
-        state = copy.deepcopy(self.state)
-        vault = self.find_vault(state, vault_id)
+        state, vault = self.vault_for_update(vault_id)
         if vault is None:
             self.show_scan_status("The scan completed, but its vault record could not be found.")
             return
-        items, unmatched, card_count = result
+        items, unmatched, card_count, capture_time, ocr_time, scan_path = result
         merge_scan(vault, items, unmatched)
         if "exited" in vault:
             state["revision"] += 1
@@ -476,8 +606,10 @@ class App:
             self.notice = "No reward title found. Move so the item names are clear."
         if capture_source:
             self.notice += f"  ·  {capture_source}"
+        self.notice += f"\nCapture {capture_time:.2f} s  ·  OCR {ocr_time:.2f} s"
         if started is not None:
-            self.notice += f"  ·  {time.perf_counter() - started:.2f} s"
+            self.notice += f"  ·  Total {time.perf_counter() - started:.2f} s"
+        self.notice += f"\n{scan_path}"
         unreadable = [label for label in unmatched if label.endswith(" · stack size unreadable")]
         if unreadable:
             self.notice += "\n" + "\n".join(unreadable[:3])
@@ -494,11 +626,12 @@ class App:
         key = (str(folder), self.state["revision"])
         if self.last_export == key:
             return
-        snapshot = export_data(self.state["visits"], self.names)
+        # Log and item updates replace visit records, so this revision stays readable in the worker.
+        visits = self.state["visits"]
         self.exporting = True
 
         def write():
-            write_exports(folder, snapshot)
+            write_exports(folder, export_data(visits, self.names))
             return key
 
         self.worker("export", write)
@@ -771,8 +904,7 @@ class App:
             ttk.Button(dialog, text=name, command=choose).pack(fill="x", padx=8, pady=3)
 
     def edit_vault(self, vault_id, edit):
-        state = copy.deepcopy(self.state)
-        vault = self.find_vault(state, vault_id)
+        state, vault = self.vault_for_update(vault_id)
         if not vault:
             return
         edit(vault)
@@ -914,7 +1046,7 @@ class App:
                 if tracking_changed:
                     if settings["track_data"]:
                         next_state = resume_tracking(self.saved_state, self.state)
-                        save_json(self.state_path, next_state)
+                        save_json(self.state_path, next_state, compact=True)
                     else:
                         next_state = untracked_session(self.saved_state)
                 save_json(self.settings_path, settings)
@@ -940,18 +1072,29 @@ class App:
 
 
 def run_app():
-    engine = Engine(ASSETS)
+    engine = Engine(ASSETS, parallel_fallback=True) if LINUX else None
+    app = None
     try:
+        LOG.info("Initializing Tk")
         root = tk.Tk()
+        LOG.info("Building the dashboard")
         app = App(root, engine)
         try:
+            if LINUX:
+                root.after(0, app.enable_event_wakeup)
+            LOG.info("Starting the dashboard event loop")
             root.mainloop()
         finally:
+            app.events.close()
+            if app.window_capture is not None:
+                app.window_capture.close()
             if app.tray:
                 app.tray.stop()
             app.stop_hotkey()
     finally:
-        engine.close()
+        active_engine = app.engine if app is not None else engine
+        if active_engine is not None:
+            active_engine.close()
 
 
 def main():
@@ -971,6 +1114,7 @@ def main():
         return
     if sys.platform != "win32":
         raise SystemExit("Vault Scanner requires Windows or Linux.")
+    LOG.info("Initializing Windows integration")
     user32 = ctypes.windll.user32
     try:
         user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))

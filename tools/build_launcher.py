@@ -1,24 +1,25 @@
-"""Assemble the Vault Scanner GUI launcher using pip's vendored distlib."""
+"""Build the native Windows launcher and append the Vault Scanner Python app."""
 import argparse
 import io
+import os
 from pathlib import Path
+from shutil import copyfile
 import struct
+import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from pip._vendor import distlib
-
-ENTRY = """import ctypes
-import traceback
-
-from app import main
+ENTRY = """import logging
+import sys
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        ctypes.windll.user32.MessageBoxW(None, traceback.format_exc(), "Vault Scanner startup error", 0x10)
-        raise
+    if sys.stderr is not None:
+        logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
+        logging.info("Importing the Vault Scanner application")
+
+    from app import main
+
+    main()
 """
 
 
@@ -32,8 +33,9 @@ def executable_stub(launcher_path, icon_path):
         raise ValueError("Expected a Windows .ico file.")
 
     resources = binary.resources
-    resources.delete_child(3)
-    resources.delete_child(14)
+    if resources is None:
+        binary.set_resources(lief.PE.ResourceDirectory())
+        resources = binary.resources
     icons = resources.add_child(lief.PE.ResourceDirectory(3))
     groups = resources.add_child(lief.PE.ResourceDirectory(14))
     group = bytearray(ico[:6])
@@ -56,8 +58,7 @@ def executable_stub(launcher_path, icon_path):
         return temp.read_bytes()
 
 
-def build(source, destination, *, arch="x64"):
-    distlib_dir = Path(distlib.__file__).parent
+def build(source, destination, *, arch="x64", go="go"):
     with io.BytesIO() as data:
         with ZipFile(data, "w", ZIP_DEFLATED) as archive:
             archive.writestr("__main__.py", ENTRY)
@@ -65,11 +66,20 @@ def build(source, destination, *, arch="x64"):
                          "ocr.py", "panels.py", "prices.py", "win32_capture.py"):
                 archive.write(source / name, name)
         payload = data.getvalue()
-    launcher = executable_stub(distlib_dir / {"x64": "w64.exe", "x86": "w32.exe"}[arch],
-                               destination.parent / "vault.ico")
-    shebang = b"#!<launcher_dir>\\runtime\\pythonw.exe -I -B\n"
-    destination.write_bytes(launcher + shebang + payload)
-    (destination.parent / "distlib-LICENSE.txt").write_bytes((distlib_dir / "LICENSE.txt").read_bytes())
+    with TemporaryDirectory(dir=destination.parent) as work:
+        executable = Path(work) / "launcher.exe"
+        subprocess.run(
+            [go, "build", "-trimpath", "-ldflags=-H windowsgui -s -w", "-o", str(executable),
+             str(Path(__file__).with_name("windows_launcher.go"))],
+            check=True,
+            env={**os.environ, "GOOS": "windows", "GOARCH": {"x64": "amd64", "x86": "386"}[arch],
+                 "CGO_ENABLED": "0"},
+        )
+        launcher = executable_stub(executable, destination.parent / "vault.ico")
+    destination.write_bytes(launcher + payload)
+    goroot = Path(subprocess.check_output([go, "env", "GOROOT"], text=True).strip())
+    for name in ("LICENSE", "PATENTS"):
+        copyfile(goroot / name, destination.parent / f"go-{name}.txt")
 
 
 if __name__ == "__main__":
@@ -77,5 +87,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--arch", choices=("x64", "x86"), default="x64")
+    parser.add_argument("--go", default="go")
     args = parser.parse_args()
-    build(args.source, args.destination, arch=args.arch)
+    build(args.source, args.destination, arch=args.arch, go=args.go)

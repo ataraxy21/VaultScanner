@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+/dist/
+/exports/
+/native/
+/runtime/
+/tessdata/
+*.exe
+*.zip
+Vault Scanner.json
+Vault Scanner.xlsx

@@ -1,7 +1,10 @@
-"""Windows Graphics Capture via PyWinRT for the 32-bit Windows release."""
+"""Request-driven Windows Graphics Capture via PyWinRT."""
 import asyncio
+from concurrent.futures import Future
 import ctypes
 from ctypes import wintypes
+from queue import Queue
+from threading import Thread
 import time
 from uuid import UUID
 
@@ -44,61 +47,134 @@ def create_device():
         method(device, 2, wintypes.ULONG)(device)
 
 
-async def capture_window(handle, timeout):
-    from winrt.windows.graphics.capture import Direct3D11CaptureFramePool
-    from winrt.windows.graphics.capture.interop import create_for_window
-    from winrt.windows.graphics.directx import DirectXPixelFormat
+class FramePool:
+    """Own a GPU capture session on one COM thread."""
+
+    def __init__(self, handle):
+        from winrt.windows.graphics.capture import Direct3D11CaptureFramePool
+        from winrt.windows.graphics.capture.interop import create_for_window
+        from winrt.windows.graphics.directx import DirectXPixelFormat
+
+        item = create_for_window(handle)
+        self.device = create_device()
+        self.format = DirectXPixelFormat.B8_G8_R8_A8_UINT_NORMALIZED
+        self.size = item.size
+        self.pool = Direct3D11CaptureFramePool.create_free_threaded(self.device, self.format, 2, self.size)
+        self.session = None
+        try:
+            self.session = self.pool.create_capture_session(item)
+            self.session.is_cursor_capture_enabled = False
+            self.session.start_capture()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        try:
+            if self.session is not None:
+                self.session.close()
+        finally:
+            self.pool.close()
+
+    async def read(self, earliest, deadline):
+        while time.monotonic() < deadline:
+            frame = self.pool.try_get_next_frame()
+            if frame is None:
+                await asyncio.sleep(0.005)
+                continue
+            try:
+                content = frame.content_size
+                resized = (content.width, content.height) != (self.size.width, self.size.height)
+                # The WinRT TimeSpan is a QPC timestamp, projected to microseconds.
+                stamp = frame.system_relative_time
+                if not resized and stamp.total_seconds() * 1_000_000_000 >= earliest:
+                    image = await decode_surface(frame.surface, deadline)
+                    if image is not None:
+                        return image
+            finally:
+                frame.close()
+            if resized and content.width > 0 and content.height > 0:
+                self.pool.recreate(self.device, self.format, 2, content)
+                self.size = content
+        return None
+
+
+async def decode_surface(surface, deadline):
     from winrt.windows.graphics.imaging import BitmapAlphaMode, SoftwareBitmap
     from winrt.windows.storage.streams import Buffer
 
-    item = create_for_window(handle)
-    device = create_device()
-    pool = Direct3D11CaptureFramePool.create_free_threaded(
-        device, DirectXPixelFormat.B8_G8_R8_A8_UINT_NORMALIZED, 2, item.size,
-    )
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    operation = SoftwareBitmap.create_copy_with_alpha_from_surface_async(surface, BitmapAlphaMode.IGNORE)
+    bitmap = await asyncio.wait_for(operation, timeout=remaining)
     try:
-        session = pool.create_capture_session(item)
-        try:
-            session.is_cursor_capture_enabled = False
-            session.start_capture()
-            deadline = time.monotonic() + timeout
-            while time.monotonic() < deadline:
-                frame = pool.try_get_next_frame()
-                if frame is None:
-                    await asyncio.sleep(0.02)
-                    continue
-                try:
-                    operation = SoftwareBitmap.create_copy_with_alpha_from_surface_async(
-                        frame.surface, BitmapAlphaMode.IGNORE,
-                    )
-                    bitmap = await asyncio.wait_for(operation, timeout=max(0.05, deadline - time.monotonic()))
-                    try:
-                        width, height = bitmap.pixel_width, bitmap.pixel_height
-                        buffer = Buffer(width * height * 4)
-                        buffer.length = buffer.capacity
-                        bitmap.copy_to_buffer(buffer)
-                        image = Image.frombytes("RGB", (width, height), bytes(memoryview(buffer)), "raw", "BGRX")
-                    finally:
-                        bitmap.close()
-                    content = frame.content_size
-                    image = image.crop((0, 0, min(content.width, width), min(content.height, height)))
-                    low, high = image.convert("L").getextrema()
-                    if high - low > 12 and high > 24:
-                        return image
-                finally:
-                    frame.close()
-        finally:
-            session.close()
+        width, height = bitmap.pixel_width, bitmap.pixel_height
+        buffer = Buffer(width * height * 4)
+        buffer.length = buffer.capacity
+        bitmap.copy_to_buffer(buffer)
+        image = Image.frombytes("RGB", (width, height), memoryview(buffer), "raw", "BGRX")
+        low, high = image.convert("L").getextrema()
+        return image if high - low > 12 and high > 24 else None
     finally:
-        pool.close()
-    raise RuntimeError("Path of Exile did not provide a readable window frame.")
+        bitmap.close()
+
+
+class RequestedWindowSession:
+    """Keep the PoE window pool warm and read GPU pixels only for a scan request."""
+
+    def __init__(self, handle):
+        self.handle = handle
+        self.requests = Queue()
+        self.thread = Thread(target=self.run, name="vault-window-capture", daemon=True)
+        self.thread.start()
+
+    def read(self, timeout):
+        result = Future()
+        self.requests.put((time.perf_counter_ns(), time.monotonic() + timeout, result))
+        try:
+            return result.result(timeout)
+        except TimeoutError:
+            result.cancel()
+            return None
+
+    def run(self):
+        request = self.requests.get()
+        if request is None:
+            return
+        try:
+            from winrt.runtime import ApartmentType, init_apartment, uninit_apartment
+
+            init_apartment(ApartmentType.MULTI_THREADED)
+            try:
+                with asyncio.Runner() as loop:
+                    pool = FramePool(self.handle)
+                    try:
+                        while request is not None:
+                            earliest, deadline, result = request
+                            if result.set_running_or_notify_cancel():
+                                result.set_result(loop.run(pool.read(earliest, deadline)))
+                            request = self.requests.get()
+                    finally:
+                        pool.close()
+            finally:
+                uninit_apartment()
+        except Exception as error:
+            if request is not None:
+                result = request[2]
+                if result.running() or (not result.done() and result.set_running_or_notify_cancel()):
+                    result.set_exception(error)
+
+    def close(self):
+        self.requests.put(None)
 
 
 def capture_game(handle, timeout):
-    from winrt.runtime import ApartmentType, init_apartment, uninit_apartment
-
-    init_apartment(ApartmentType.MULTI_THREADED)
+    session = RequestedWindowSession(handle)
     try:
-        return asyncio.run(capture_window(handle, timeout))
+        image = session.read(timeout)
+        if image is not None:
+            return image
     finally:
-        uninit_apartment()
+        session.close()
+    raise RuntimeError("Path of Exile did not provide a readable window frame.")

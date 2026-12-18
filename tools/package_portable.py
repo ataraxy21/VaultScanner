@@ -20,13 +20,15 @@ REQUIRED_FILES = (
     "unique-bases.json",
     "vault.ico",
 )
-CAPTURE_FILES = {
-    "x64": ("windows_capture/windows_capture.pyd", "windows_capture-2.0.1.dist-info/METADATA",
-            "windows_capture-2.0.1.dist-info/licenses/LICENCE"),
-    "x86": ("winrt/_winrt.cp313-win32.pyd", "winrt/_winrt_windows_graphics_capture.cp313-win32.pyd",
-            "winrt/_winrt_windows_graphics_capture_interop.cp313-win32.pyd",
-            "winrt/_winrt_windows_graphics_imaging.cp313-win32.pyd"),
-}
+WINRT_MODULES = (
+    "_winrt", "_winrt_windows_foundation", "_winrt_windows_graphics",
+    "_winrt_windows_graphics_capture", "_winrt_windows_graphics_capture_interop",
+    "_winrt_windows_graphics_directx", "_winrt_windows_graphics_directx_direct3d11",
+    "_winrt_windows_graphics_directx_direct3d11_interop", "_winrt_windows_graphics_imaging",
+    "_winrt_windows_storage_streams",
+)
+FALLBACK_CAPTURE = ("windows_capture/windows_capture.pyd", "windows_capture-2.0.1.dist-info/METADATA",
+                    "windows_capture-2.0.1.dist-info/licenses/LICENCE")
 
 
 def keep(path):
@@ -52,7 +54,12 @@ def package(bundle, output, *, arch="x64"):
     bundle, output = bundle.resolve(), output.resolve()
     if output.is_relative_to(bundle):
         raise ValueError("Choose a ZIP destination outside the bundle folder.")
-    capture = tuple(str(Path(*SITE_PACKAGES) / path) for path in CAPTURE_FILES[arch])
+    platform = "win_amd64" if arch == "x64" else "win32"
+    capture = [f"winrt/{module}.cp313-{platform}.pyd" for module in WINRT_MODULES]
+    capture.append("typing_extensions.py")
+    if arch == "x64":
+        capture.extend(FALLBACK_CAPTURE)
+    capture = tuple(str(Path(*SITE_PACKAGES) / path) for path in capture)
     for name in (*REQUIRED_FILES, *capture):
         if not (bundle / name).is_file():
             raise FileNotFoundError(f"Portable bundle is missing {name}")

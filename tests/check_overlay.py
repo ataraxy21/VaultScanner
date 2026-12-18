@@ -53,8 +53,10 @@ with (
     previous = Path(temporary) / app.PREVIOUS_DATA_FOLDER
     previous.mkdir()
     app.DATA.mkdir()
+    existing_log = previous / "Client.txt"
+    existing_log.touch()
     old_settings = {"output": str(previous / "Exports"), "region": [10, 20, 200, 300],
-                    "fallback_display": r"\\.\DISPLAY2"}
+                    "fallback_display": r"\\.\DISPLAY2", "log": str(existing_log)}
     old_state = {"visits": [], "revision": 7}
     app.save_json(previous / "settings.json", old_settings)
     app.save_json(previous / "state.json", old_state)
@@ -70,6 +72,7 @@ with (
     instance = app.App(root, None)
     root.update()
     assert root.title() == "Vault Scanner"
+    assert instance.settings["log"] == str(existing_log) and root.state() == "normal"
     assert instance.settings["output"] == ""
     assert "region" not in instance.settings
     assert "fallback_display" not in instance.settings
@@ -87,6 +90,11 @@ with (
     merge_scan(active, [Reward("Divine Orb", 3)], [])
     gem_id, orb_id, deck_id, other_orb_id = [item["id"] for item in active["items"]]
     instance.state["active"] = active
+    with (patch.object(app, "save_json", side_effect=OSError("Temporary save failure")),
+          patch.object(app.messagebox, "showerror") as error):
+        instance.edit_vault("test", lambda draft: draft["items"][1].__setitem__("quantity", 99))
+        error.assert_called_once()
+        assert instance.state["active"]["items"][1]["quantity"] == 2
     root.withdraw()
     instance.show_overlay(active)
     root.update()
@@ -229,6 +237,24 @@ with (
     instance.show_overlay(instance.state["active"])
     assert instance.price_view is None
     instance.market.fetch.assert_called_once()
+
+    log_path = Path(temporary) / "Client.txt"
+    instance.settings["log"] = str(log_path)
+    log_path.write_text("2026/03/15 20:00:00 [INFO Client 19320] : You have entered Arkhon's Vault.\n")
+    instance.poll_log()
+    before_chat = instance.state_path.read_bytes()
+    saved_offset = instance.state["cursor"]["offset"]
+    with log_path.open("a") as file:
+        file.write("2026/03/15 20:00:04 [INFO Client 19320] A chat line.\n")
+    instance.poll_log()
+    assert instance.state["cursor"]["offset"] > saved_offset
+    assert instance.state_path.read_bytes() == before_chat
+    with log_path.open("a") as file:
+        file.write("2026/03/15 20:00:07 [INFO Client 19320] : You have entered Hideout.\n")
+    instance.poll_log()
+    saved = json.loads(instance.state_path.read_bytes())
+    assert "active" not in saved and saved["visits"][-1]["exit_area"] == "Hideout"
+    assert saved["cursor"]["offset"] == log_path.stat().st_size
     root.destroy()
 
 print("Passed dashboard button removal, row selection and double-click, pencil edit, X and Delete, and inline shortcut settings.")

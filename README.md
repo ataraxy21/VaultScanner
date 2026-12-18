@@ -1,14 +1,16 @@
-# Vault Scanner v1.0.0
+# Vault Scanner v1.1.0
 
 Vault Scanner is a portable OCR overlay for Path of Exile 1 Templar Vaults. It reads visible rewards, tracks visits from `Client.txt`, and can show poe.ninja market estimates. The portable releases include Python, Pillow, Tesseract, and English OCR data.
 
 ## Windows release
 
-1. Download the x64 or x86 Windows ZIP for Windows 10 version 2004 or newer. Extract it to a writable folder and run `VaultScanner.exe`.
+1. Download the x64 or x86 Windows ZIP for Windows 10 version 2004 or newer. Extract it to a writable folder and run `VaultScanner.exe`. The dashboard opens at launch. Minimize it to run in the system tray.
 2. In **Options**, choose the game's `logs\Client.txt` file location. Play in windowed or borderless mode with English reward text.
-3. Press **Ctrl+Shift+F8** while the rewards are visible in the Path of Exile window. OCR uses Windows Graphics Capture for that window. If Windows cannot provide a game frame, restore the client or switch to Windowed Fullscreen and try again.
-4. Move and scan again for cases that were out of view. Each detected reward gets its own row, including duplicate names. A stack keeps its scanned quantity on one row. Double-click a row to edit it, or use its **×** to remove it.
+3. Press **Ctrl+Shift+F8** while the rewards are visible in the Path of Exile window. OCR uses Windows Graphics Capture for that window. The capture session stays ready briefly between scans and copies a fresh game frame when requested. If Windows cannot provide a game frame, restore the client or switch to Windowed Fullscreen and try again.
+4. The results window shows capture-to-frame, OCR, and total scan times along with the scan path. Clear reward panels can be scanned from cropped images, and verified headers can be reused when the crop pixels match. Clipped or ambiguous panels use the full-frame scan. On multicore systems, the scanner can run multiple OCR passes on the same captured frame. Move and scan again for cases that were out of view. Each detected reward gets its own row, including duplicate names. A stack keeps its scanned quantity on one row. Double-click a row to edit it, or use its **×** to remove it.
 5. Press **Ctrl+Shift+F9** to open the dashboard. Change either shortcut by clicking its field in **Options** and pressing the new keys. The tray icon opens the dashboard or exits the app.
+
+If the Windows app exits with an error, the launcher shows the path to its diagnostic log. The default location is `%LOCALAPPDATA%\VaultScanner\startup-error.log`.
 
 ## Use the Linux release
 

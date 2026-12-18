@@ -1,4 +1,5 @@
 """Run the native OCR engine against synthetic vault screenshots."""
+from concurrent.futures import Future
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,7 @@ from PIL import Image, ImageDraw
 
 from desktop import capture_game
 from ledger import Reward, merge_scan
-from ocr import Catalog, Engine, Line, divination_badge, divination_badges, scan_reliquaries
+from ocr import Catalog, Engine, Line, divination_badge, divination_badges, read_panels, scan_reliquaries
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -32,13 +33,58 @@ def main():
         "divination-fixture.png": {"The Dreamer": 1, "The Doctor": 2},
     }
 
-    engine = Engine(assets, library)
+    with patch("ocr.os.process_cpu_count", return_value=4, create=True):
+        engine = Engine(assets, library, parallel_fallback=True)
     try:
+        crop = Image.new("L", (90, 32), 23)
+        expected = [Line("Cached crop")]
+        background_engine = next(iter(engine.auxiliary))
+        with patch.object(engine, "recognize", return_value=expected):
+            assert engine.scan(crop, 0, mode=7) == expected
+        with patch.object(background_engine, "recognize", return_value=[]) as recognize:
+            job = engine.start_ocr_job(Engine.scan, crop, 0, 7)
+            assert job.result(timeout=2) == expected
+            recognize.assert_not_called()
+            job = engine.start_ocr_job(Engine.scan, crop, 153, 7)
+            assert job.result(timeout=2) == []
+            recognize.assert_called_once_with(crop, 153, 7, None)
+
         for filename, expected in cases.items():
             with Image.open(FIXTURES / filename) as image:
                 items, unmatched, cards = scan_reliquaries(engine, image, catalog, threshold=0)
             assert {item.name: item.quantity for item in items} == expected, items
             assert not unmatched and cards == len(items) == len(expected), (unmatched, cards)
+        with Image.open(FIXTURES / "card-fixture.png") as image:
+            failed_read = Future()
+            failed_read.set_exception(RuntimeError("Auxiliary OCR failed"))
+            with patch.object(engine, "start_ocr_job", return_value=failed_read) as background:
+                items, unmatched, cards = scan_reliquaries(engine, image, catalog, threshold=0)
+            assert background.called
+            assert {item.name: item.quantity for item in items} == cases["card-fixture.png"]
+            assert not unmatched and cards == 2
+        with Image.open(FIXTURES / "clipped-stack-fixture.png") as image:
+            map_only = image.copy()
+            ImageDraw.Draw(map_only).rectangle((420, 0, 665, 83), fill="#221d18")
+            with patch.object(engine, "scan", wraps=engine.scan) as scan:
+                assert scan_reliquaries(engine, map_only, catalog, 0) == ([Reward("Shaper Guardian Map", 1)], [], 1)
+                assert scan.call_args_list and all(call.args[0].size != image.size for call in scan.call_args_list)
+            with patch.object(engine, "scan", wraps=engine.scan) as scan:
+                assert scan_reliquaries(engine, image, catalog, 0) == (
+                    [Reward("Shaper Guardian Map", 1), Reward("Bestiary Thread", 20)], [], 2,
+                )
+                assert any(call.args[0].size == image.size for call in scan.call_args_list)
+            verified = engine.panel_locator.confirmed.copy()
+            assert len(verified) == 1
+            with (
+                patch.object(engine.panel_locator, "candidates", return_value=verified),
+                patch("ocr.verify_header_strips") as header_ocr,
+                patch.object(engine, "scan", wraps=engine.scan) as scan,
+            ):
+                assert scan_reliquaries(engine, image, catalog, 0) == (
+                    [Reward("Shaper Guardian Map", 1), Reward("Bestiary Thread", 20)], [], 2,
+                )
+                header_ocr.assert_not_called()
+                assert any(call.args[0].size == image.size for call in scan.call_args_list)
         with Image.open(FIXTURES / "divination-fixture.png") as image:
             clipped = image.crop((140, 110, 563, 720))
             items, unmatched, cards = scan_reliquaries(engine, clipped, catalog, threshold=0)
@@ -120,6 +166,25 @@ def main():
                 gems, unmatched, cards = scan_reliquaries(engine, frame, catalog, threshold=0)
                 assert gems == expected, gems
                 assert not unmatched and cards == len(expected), (unmatched, cards)
+
+        for filename, quality in (("exceptional-support-fixture.png", None),
+                                  ("exceptional-support-quality-fixture.png", 20)):
+            with Image.open(FIXTURES / filename) as scene:
+                details = {}
+                assert scan_reliquaries(engine, scene, catalog, 0, scan_info=details) == (
+                    [Reward("Greater Spell Cascade Support", 1, gem_level=1, gem_quality=quality,
+                            gem_corrupted=False)], [], 1,
+                )
+                assert details["path"] == "Panel crops"
+        with Image.open(FIXTURES / "exceptional-support-clipped-stack-fixture.png") as scene:
+            details = {}
+            with patch("ocr.read_panels", wraps=read_panels) as panels:
+                assert scan_reliquaries(engine, scene, catalog, 0, scan_info=details) == (
+                    [Reward("Greater Spell Cascade Support", 1, gem_level=1, gem_corrupted=False),
+                     Reward("Bestiary Thread", 20)], [], 2,
+                )
+                assert panels.called and all(not call.kwargs.get("partial") for call in panels.call_args_list)
+            assert details["path"] == "Full frame"
 
         with Image.open(FIXTURES / "map-types-fixture.png") as maps:
             for bounds, expected in (

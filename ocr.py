@@ -1,7 +1,9 @@
 """Screen OCR using the bundled Tesseract library and an offline item catalog."""
 from collections import Counter, OrderedDict, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar, copy_context
 import ctypes as c
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -10,13 +12,14 @@ import os
 from pathlib import Path
 import re
 import sys
+from threading import Lock
 import unicodedata
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 from ledger import LENS, THREAD_NAMES, Reward, canonical_thread, is_gem, item_key
 from map_rewards import UNKNOWN_UNIQUE, classify_map, map_title
-from panels import make_panel_locator
+from panels import INK_RUN, connected_boxes, make_panel_locator, panel_frame
 
 NUMBER = r"[0-9][0-9,]{0,8}"
 PREFIX = re.compile(rf"({NUMBER})\s*[x×]\s*(.+)", re.I)
@@ -49,6 +52,7 @@ QUALITY_VALUE_ONLY = re.compile(QUALITY_VALUE, re.I)
 GEM_QUALITY = re.compile(rf"^{QUALITY_LABEL}{QUALITY_VALUE}", re.I)
 GEM_FOOTER = re.compile(r"\bremove\s+from\s+a\s+socket[.!]?$", re.I)
 CORRUPTED = "corrupted"
+GEM_FOOTER_READS = ContextVar("gem_footer_reads", default=None)
 XP_NUMBER = r"(?:\d{1,3}(?:[ ,.]\d{3})+|\d+(?:[.,]\d+)?)"
 XP_VALUE = rf"[+]?{XP_NUMBER}(?:\s*(?:[kmb]\b|thousand\b|million\b|billion\b))?"
 XP_WORD = r"(?:gem\s+)?(?:experience|xp)"
@@ -63,10 +67,14 @@ NOISE = re.compile(
 GENERIC_THREAD_NAMES = {"Thread", "Threads"}
 
 
-def clean(value):
-    return " ".join(unicodedata.normalize("NFKC", value).translate(
+def clean(value, *, keep_bars=False):
+    trim = " []{}<>\t_~" if keep_bars else " |[]{}<>\t_~"
+    text = unicodedata.normalize("NFKC", value).translate(
         str.maketrans({"‘": "'", "’": "'", "`": "'", "–": "-", "—": "-"})
-    ).strip(" |[]{}<>\t_~").split())
+    ).strip(trim)
+    if keep_bars and text.lstrip("| "):
+        text = text.lstrip("| ")
+    return " ".join(text.split())
 
 
 def compact(value):
@@ -252,8 +260,9 @@ def gem_level(text):
 
 
 def reward_details(name, lines, catalog):
-    text = [clean(line) for line in lines]
-    if is_gem(name, catalog.tags):
+    gem = is_gem(name, catalog.tags)
+    text = [clean(line, keep_bars=gem) for line in lines]
+    if gem:
         levels = {level for line in text if (level := gem_level(line)) is not None}
         qualities = {int(match[1].replace(" ", "").translate(DIGIT_TRANSLATION))
                      for line in text if (match := GEM_QUALITY.match(line))}
@@ -301,7 +310,7 @@ def is_requirement(line, neighbors):
 def gem_detail_fragments(lines):
     fragments = []
     for label in lines:
-        text = clean(label.text)
+        text = clean(label.text, keep_bars=True)
         if LEVEL_LABEL_ONLY.fullmatch(text):
             name, pattern = "Level", LEVEL_VALUE_ONLY
         elif QUALITY_LABEL_ONLY.fullmatch(text):
@@ -313,15 +322,15 @@ def gem_detail_fragments(lines):
             continue
         values = [other for other in row
                   if 0 <= other.x - label.x - label.width <= label.height * 4
-                  and pattern.fullmatch(clean(other.text))]
-        fragments.extend(f"{name}: {clean(number.text)}" for number in values)
+                  and pattern.fullmatch(clean(other.text, keep_bars=True))]
+        fragments.extend(f"{name}: {clean(number.text, keep_bars=True)}" for number in values)
     return fragments
 
 
 def detail_text(lines, gem=False):
     if gem:
         # Keep conflicting gem reads visible to the parser so it can leave that field unset.
-        return [*(line.text for line in lines if not (gem_level(clean(line.text)) is not None
+        return [*(line.text for line in lines if not (gem_level(clean(line.text, keep_bars=True)) is not None
                                                      and is_requirement(line, lines))),
                 *gem_detail_fragments(lines)]
     chosen = []
@@ -332,20 +341,57 @@ def detail_text(lines, gem=False):
     return [line.text for line in chosen]
 
 
+def support_has_no_quality_row(lines):
+    """Verify that the support's stat rows leave no space for a quality line."""
+    levels, multipliers, requirements = [], [], []
+    for line in lines:
+        text = clean(line.text, keep_bars=True)
+        if QUALITY_LABEL_ONLY.match(text):
+            return False
+        if line.confidence < 48:
+            continue
+        if gem_level(text) is not None or LEVEL_LABEL_ONLY.fullmatch(text):
+            levels.append(line)
+        elif compact(text).startswith("costreservationmultiplier"):
+            multipliers.append(line)
+        elif re.fullmatch(r"requires\s+level\s+\d+.*", text, re.I):
+            requirements.append(line)
+
+    for multiplier in multipliers:
+        center = multiplier.x + multiplier.width / 2
+        for level in levels:
+            spacing = multiplier.y - level.y
+            if not (0.65 * multiplier.height <= spacing <= 2.8 * multiplier.height
+                    and abs(level.x + level.width / 2 - center) <= multiplier.height * 2.5):
+                continue
+            if any(0.75 * spacing <= requirement.y - multiplier.y <= 1.65 * spacing
+                   and abs(requirement.x + requirement.width / 2 - center) <= multiplier.height * 2.5
+                   for requirement in requirements):
+                return True
+    return False
+
+
 def read_reward_details(name, lines, catalog, engine, make_crop, threshold):
     gem = is_gem(name, catalog.tags)
     expected = {"gem_level", "gem_quality"} if gem else {"lens_xp"} if name == LENS else set()
     if not expected:
-        return {}
+        return {}, False
+    no_quality = gem and support_has_no_quality_row(lines)
     details = reward_details(name, detail_text(lines, gem), catalog)
+    if no_quality:
+        expected.discard("gem_quality")
     if engine is None or expected <= details.keys():
-        return details
+        return details, no_quality
     crop = make_crop()
     if crop.width < 18 or crop.height < 15:
-        return details
-    extra = reward_details(name, detail_text(engine.scan(crop, threshold, mode=6), gem), catalog)
+        return details, no_quality
+    local = engine.scan(crop, threshold, mode=6)
+    extra = reward_details(name, detail_text(local, gem), catalog)
     details = {**extra, **details}
-    if gem and "gem_quality" not in details:
+    if gem and "gem_quality" not in details and support_has_no_quality_row(local):
+        no_quality = True
+        expected.discard("gem_quality")
+    if "gem_quality" in expected and "gem_quality" not in details:
         # The blue quality value can blend into the card in grayscale.
         bright = bright_channels(crop)
         contrast = ImageChops.subtract(bright, bright.filter(ImageFilter.GaussianBlur(radius=3)), offset=128)
@@ -354,17 +400,26 @@ def read_reward_details(name, lines, catalog, engine, make_crop, threshold):
     if not expected <= details.keys():
         recovered = engine.scan(neutral_highlights(crop), 136, mode=6)
         details = {**reward_details(name, detail_text(recovered, gem), catalog), **details}
-    return details
+    return details, no_quality
 
 
 def card_reward(engine, image, screen_lines, card, catalog, threshold, name, amount):
-    details = read_reward_details(
+    details, no_quality = read_reward_details(
         name, card.in_band(screen_lines, 0.39, 1.48, 0.75), catalog, engine,
         lambda: card.crop(image, 0.79, 0.38, 1.49), threshold,
     )
     if is_gem(name, catalog.tags):
-        details["gem_corrupted"] = read_gem_corruption(engine, image, card, screen_lines, threshold)
-    return Reward(name, amount, **details)
+        if "gem_level" not in details:
+            crop = card.crop(image, 0.67, 0.43, 0.81)
+            if crop.width >= 18 and crop.height >= 15:
+                # The level value is often a lone bright stroke on a dim label.
+                local = engine.scan(neutral_highlights(crop), 136, mode=6)
+                recovered = reward_details(name, detail_text(local, True), catalog)
+                if "gem_level" in recovered:
+                    details["gem_level"] = recovered["gem_level"]
+        details["gem_corrupted"] = read_gem_corruption(engine, image, card, screen_lines, threshold,
+                                                       narrow_footer=no_quality)
+    return Reward(name, amount, **details), no_quality
 
 
 def reliquary_headers(lines):
@@ -383,45 +438,64 @@ def reliquary_headers(lines):
     return sorted(found, key=lambda line: (line.y, line.x))
 
 
-def locate_headings(engine, image):
+def locate_headings(engine, image, view=None):
     locator = getattr(engine, "panel_locator", None)
     if locator is None:
         return []
-    proposals = sorted(locator.candidates(image)[:8], key=lambda crop: (crop.top, crop.left))
-    if len(proposals) < 4:
-        # A partial scene can have visible titles without a readable plaque.
-        # Leave discovery to the full-frame passes in that case.
+    proposals = sorted(locator.candidates(image, view)[:8], key=lambda crop: (crop.top, crop.left))
+    if not proposals:
         locator.remember([])
         return []
 
-    strips = []
-    for crop in proposals:
-        patch = image.crop(crop.box).convert("L")
-        scale = 32 / patch.height
-        strip = patch.resize((max(1, round(patch.width * scale)), 32), Image.Resampling.BILINEAR)
-        strips.append((strip, scale))
-    step, margin = 47, 10
-    page = Image.new("L", (max(strip.width for strip, _ in strips) + 2 * margin, step * len(strips)), 12)
-    for index, (strip, _) in enumerate(strips):
-        page.paste(strip, (margin, index * step))
+    cache = locator.header_reads
+    reads = [[] for _ in proposals]
+    pending = []
+    for index, crop in enumerate(proposals):
+        patch = image.crop(crop.box)
+        key = patch.mode, patch.size, blake2b(patch.tobytes(), digest_size=16).digest()
+        if key in cache:
+            cache.move_to_end(key)
+            reads[index] = cache[key]
+        else:
+            scale = 32 / patch.height
+            strip = patch.convert("L").resize((max(1, round(patch.width * scale)), 32), Image.Resampling.BILINEAR)
+            pending.append((index, key, strip, scale))
+    if pending:
+        verify_header_strips(engine, pending, reads, cache)
 
     headings, verified = [], []
+    for crop, lines in zip(proposals, reads):
+        for line in lines:
+            headings.append(replace(line, x=crop.left + line.x, y=crop.top + line.y))
+            verified.append(crop)
+    locator.remember(verified)
+    return reliquary_headers(headings)
+
+
+def verify_header_strips(engine, pending, reads, cache):
+    step, margin = 47, 10
+    page = Image.new("L", (max(strip.width for _, _, strip, _ in pending) + 2 * margin, step * len(pending)), 12)
+    for slot, (_, _, strip, _) in enumerate(pending):
+        page.paste(strip, (margin, slot * step))
+
     for line in engine.scan(page, 0):
         if compact(line.text) != HEADER or line.confidence < 65:
             continue
-        index = (line.y + line.height // 2) // step
-        if index >= len(proposals):
+        slot = (line.y + line.height // 2) // step
+        if not 0 <= slot < len(pending):
             continue
-        crop = proposals[index]
-        _, scale = strips[index]
-        headings.append(Line(
-            line.text, crop.left + round((line.x - margin) / scale),
-            crop.top + round((line.y - index * step) / scale),
+        index, _, _, scale = pending[slot]
+        reads[index].append(Line(
+            line.text, round((line.x - margin) / scale), round((line.y - slot * step) / scale),
             max(1, round(line.height / scale)), line.confidence, max(1, round(line.width / scale)),
         ))
-        verified.append(crop)
-    locator.remember(verified)
-    return reliquary_headers(headings)
+    for index, key, _, _ in pending:
+        if reads[index]:
+            # Retain geometry relative to the crop so it can move between frames.
+            cache[key] = tuple(reads[index])
+            cache.move_to_end(key)
+    while len(cache) > 64:
+        cache.popitem(last=False)
 
 
 @dataclass(frozen=True)
@@ -447,13 +521,15 @@ class Card:
     def center(self):
         return self.header.x + self.header.width / 2
 
-    def crop(self, image, extent, top, bottom, offset=0):
+    def crop_box(self, image, extent, top, bottom, offset=0):
         h, w = self.header, self.width
         c = self.center + w * offset
         y0 = max(0, min(image.height, round(h.y + w * top)))
         y1 = max(0, min(image.height, round(h.y + w * bottom)))
-        return image.crop((max(0, round(c - w * extent)), y0,
-                           min(image.width, round(c + w * extent)), y1))
+        return max(0, round(c - w * extent)), y0, min(image.width, round(c + w * extent)), y1
+
+    def crop(self, image, extent, top, bottom, offset=0):
+        return image.crop(self.crop_box(image, extent, top, bottom, offset))
 
     def in_band(self, lines, top, bottom, extent):
         return [line for line in lines
@@ -465,7 +541,7 @@ def in_divination_body(line, cards):
     return any(card.in_band([line], 0.43, 3.12, 0.77) for card in cards)
 
 
-def read_gem_corruption(engine, image, card, screen_lines, threshold):
+def read_gem_corruption(engine, image, card, screen_lines, threshold, *, narrow_footer=False):
     top, bottom = 0.56, 3.65
     # A second reliquary below this one can carry a different corruption state.
     following = reliquary_headers(card.in_band(screen_lines, top, bottom, 0.78))
@@ -497,10 +573,23 @@ def read_gem_corruption(engine, image, card, screen_lines, threshold):
     # before treating the absence of the label as an uncorrupted gem.
     if any(GEM_FOOTER.search(clean(line.text)) for line in lines):
         return False
+    if narrow_footer and bottom >= 2.65:
+        footer = card.crop(image, 1.10, 2.40, min(bottom, 3.18))
+        if footer.width >= 18 and footer.height >= 15 and any(
+            GEM_FOOTER.search(clean(line.text)) for line in engine.scan(footer, threshold)
+        ):
+            return False
     extent = 1.64
-    crop = card.crop(image, extent, top, bottom)
+    box = card.crop_box(image, extent, top, bottom)
+    key = box, threshold
+    reads = GEM_FOOTER_READS.get()
+    text = reads.get(key) if reads is not None else None
+    if text is None:
+        text = engine.scan(image.crop(box), threshold)
+        if reads is not None:
+            reads[key] = text
     left = max(0, round(card.center - extent * card.width))
-    lines = [line for line in engine.scan(crop, threshold)
+    lines = [line for line in text
              if abs(left + line.x + line.width / 2 - card.center) <= card.width * 0.72]
     if any(compact(line.text) == CORRUPTED for line in lines):
         return True
@@ -854,9 +943,10 @@ def read_card(engine, image, screen_lines, card, catalog, threshold, *, strict=F
     amount = quantity_from_stack if quantity_from_stack is not None else quantity
     if strict and stackable and amount is None:
         return None, None
-    reward = card_reward(engine, image, screen_lines, card, catalog, threshold,
-                         canonical, 1 if amount is None else amount)
-    if strict and (is_gem(canonical, catalog.tags) and (reward.gem_level is None or reward.gem_quality is None)
+    reward, no_quality = card_reward(engine, image, screen_lines, card, catalog, threshold,
+                                     canonical, 1 if amount is None else amount)
+    if strict and (is_gem(canonical, catalog.tags)
+                   and (reward.gem_level is None or (reward.gem_quality is None and not no_quality))
                    or canonical == LENS and reward.lens_xp is None):
         return None, None
     return reward, None
@@ -996,7 +1086,7 @@ def items_without_heading(lines, cards, catalog, colored_lines=(), *, engine=Non
                 min(image.width, round(center + extent)), min(image.height, title.y + 11 * title.height),
             ))
 
-        details = read_reward_details(name, nearby_below(lines, title, 11), catalog, engine, crop, threshold)
+        details, _ = read_reward_details(name, nearby_below(lines, title, 11), catalog, engine, crop, threshold)
         if "Map" in catalog.tags.get(name, ()) or map_title(name):
             name = read_map_reward(engine, image, Card.from_title(title), lines, threshold, [title.text], name,
                                    hidden_cortex=arkhon_vault)
@@ -1104,29 +1194,338 @@ def items_without_heading(lines, cards, catalog, colored_lines=(), *, engine=Non
     return recovered, unmatched
 
 
-def scan_reliquaries(engine, image, catalog, threshold, *, arkhon_vault=False):
-    located = locate_headings(engine, image)
-    if len(located) == 4:
-        results = [read_card(engine, image, located, Card(heading), catalog, threshold, strict=True)
-                   for heading in located]
-        if all(item is not None and item.quantity > 0 for item, _ in results):
-            return [item for item, _ in results], [], 4
+def scan_colors(engine, image):
+    return engine.scan(saturated_channels(image), 143)
 
+
+def scan_fixed_threshold(engine, image):
+    return engine.scan(image, 158)
+
+
+def ocr_result(job, task, engine, *args):
+    if job is not None:
+        try:
+            return job.result()
+        except Exception:
+            # Retry a failed auxiliary read with the primary engine.
+            pass
+    return task(engine, *args)
+
+
+def read_panel(engine, image, lines, card, catalog, threshold, strict, partial):
+    if partial:
+        extent, top = 1.24, 0.12
+        left = max(0, round(card.center - extent * card.width))
+        y = max(0, round(card.header.y + top * card.width))
+        crop = card.crop(image, extent, top, 0.89)
+        if crop.width and crop.height:
+            local = engine.scan(crop, threshold, mode=6)
+            lines = [*lines, *(replace(line, x=left + line.x, y=y + line.y) for line in local)]
+    divination = []
+    item, label = read_card(engine, image, lines, card, catalog, threshold,
+                            strict=strict, divination_cards=divination)
+    return item, label, bool(divination)
+
+
+def read_panels(engine, image, lines, cards, catalog, threshold, start_job, *, strict=False, partial=False):
+    jobs = {}
+    results = [None] * len(cards)
+    # Keep one card for the primary engine so it can work while the others run.
+    if start_job:
+        for index, card in enumerate(cards[:-1]):
+            if job := start_job(read_panel, image, lines, card, catalog, threshold, strict, partial):
+                jobs[index] = job
+    for index, card in enumerate(cards):
+        if index not in jobs:
+            results[index] = read_panel(engine, image, lines, card, catalog, threshold, strict, partial)
+    for index, job in jobs.items():
+        results[index] = ocr_result(job, read_panel, engine, image, lines, cards[index], catalog, threshold,
+                                    strict, partial)
+    return results
+
+
+def panel_edges(channels, ratio):
+    """Find long horizontal rules in the reduced frame."""
+    ridge = channels[0].point([0] * 256)
+    for channel in channels:
+        edge = ImageChops.difference(channel, ImageChops.offset(channel, 0, 2))
+        ridge = ImageChops.lighter(ridge, edge)
+    mask = ridge.point([0] * 12 + [255] * 244)
+    mask = ImageChops.lighter(mask, ImageChops.offset(mask, 1, 0))
+    mask = ImageChops.lighter(mask, ImageChops.offset(mask, -2, 0))
+    width, height = mask.size
+    min_length = max(34, round(width * 0.091))
+    data = mask.tobytes()
+    for y in range(2, height):
+        offset = y * width
+        for match in INK_RUN.finditer(data, offset, offset + width):
+            if match.end() - match.start() < min_length:
+                continue
+            yield (match.start() - offset) / ratio, y / ratio, (match.end() - offset) / ratio
+
+
+def unexplained_panel_edges(channels, ratio, cards, edges=None):
+    """Allow internal rules only when an aligned title and lower border are visible."""
+    if edges is None:
+        edges = list(panel_edges(channels, ratio))
+    bounds = []
+    for card in cards:
+        width = card.width
+        title_rules = [(left, right) for left, y, right in edges
+                       if 0.13 <= (y - card.header.y) / width <= 0.50
+                       and right - left >= 1.5 * width
+                       and abs((left + right) / 2 - card.center) <= 0.20 * width]
+        for left, y, right in edges:
+            if 1.5 < (y - card.header.y) / width <= 3.65 and any(
+                abs(left - start) <= 0.20 * width and abs(right - end) <= 0.20 * width
+                for start, end in title_rules
+            ):
+                bounds.append((left - width * 0.20, card.header.y, right + width * 0.20, y))
+
+    for left, y, right in edges:
+        if any(abs((left + right) / 2 - card.center) <= card.width * 0.42
+               and -0.22 <= (y - card.header.y) / card.width <= 1.5 for card in cards):
+            continue
+        if any(x0 <= left <= right <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in bounds):
+            continue
+        return True
+    return False
+
+
+def continuous_side(channels, x, top, bottom, margin):
+    ridge = None
+    for channel in channels:
+        strip = channel.crop((x - margin - 2, top, x + margin + 2, bottom))
+        edge = ImageChops.difference(strip, ImageChops.offset(strip, 2, 0))
+        ridge = edge if ridge is None else ImageChops.lighter(ridge, edge)
+    interior = ridge.crop((2, 0, ridge.width, ridge.height))
+    mask = interior.point([0] * 18 + [255] * 238)
+    rows = mask.resize((1, mask.height), Image.Resampling.BOX).tobytes()
+    return rows.count(0) <= len(rows) * 0.05
+
+
+def enclosed_panel_bodies(channels, ratio, cards, edges):
+    """Find regions with a visible title plate and all four surrounding borders."""
+    frame_width, frame_height = channels[0].size
+    bodies = []
+    for card in cards:
+        width, center, top = card.width, card.center, card.header.y
+        outer = [(left, y, right) for left, y, right in edges
+                 if right - left >= 1.7 * width and abs((left + right) / 2 - center) <= 0.10 * width]
+        titles = [(left, right) for left, y, right in outer if 0.13 <= (y - top) / width <= 0.50]
+        caps = [(left, y, right) for left, y, right in outer if -0.22 <= (y - top) / width < -0.05]
+        bases = sorted(((left, y, right) for left, y, right in outer if 1.5 < (y - top) / width <= 3.65),
+                       key=lambda edge: edge[1], reverse=True)
+        if not (titles and caps and bases):
+            continue
+        left, bottom, right = bases[0]
+        cap = next((y for l, y, r in caps if abs(left - l) <= 0.05 * width
+                    and abs(right - r) <= 0.05 * width), None)
+        if cap is None or not any(abs(left - l) <= 0.12 * width and abs(right - r) <= 0.12 * width
+                                  for l, r in titles):
+            continue
+        if any(other is not card and left - width <= other.center <= right + width
+               and cap - 0.50 * width <= other.header.y <= bottom for other in cards):
+            continue
+        # A second off-centre title rule in the same footprint is ambiguous.
+        if any(left < l < r < right and r - l >= 1.45 * width and top + 0.84 * width < y < bottom
+               and abs((l + r) / 2 - center) > 0.10 * width for l, y, r in edges):
+            continue
+        x0, y0, x1, y1 = [round(value * ratio) for value in (left, cap, right, bottom)]
+        margin = max(3, round(width * ratio * 0.035))
+        if not (margin + 3 <= x0 < x1 <= frame_width - margin - 3 and 3 <= y0 < y1 <= frame_height - 3):
+            continue
+        if all(continuous_side(channels, x, y0 + 3, y1 - 3, margin) for x in (x0, x1)):
+            body_top = round((top + 0.84 * width) * ratio)
+            bodies.append((x0 + margin, body_top, x1 - margin, y1 - 3))
+    return bodies
+
+
+def find_text_regions(_engine, channels):
+    """Find text-like regions independently of header verification."""
+    ink = channels[0].point([0] * 256)
+    for channel in channels:
+        contrast = ImageChops.difference(channel, channel.filter(ImageFilter.GaussianBlur(radius=2)))
+        ink = ImageChops.lighter(ink, contrast)
+    mask = ink.point([0] * 23 + [255] * 233)
+    return mask.size, list(connected_boxes(mask, bridge=5))
+
+
+def panel_prose(box, boxes, bodies):
+    left, top, right, bottom = box
+    height = bottom - top
+    if height > 28 or right - left < 17 * height:
+        return False
+    for x0, y0, x1, y1 in bodies:
+        if not (x0 <= left - 3 and right + 3 <= x1 and y0 <= top - 4 and bottom + 4 <= y1
+                and abs(left + right - x0 - x1) <= 0.16 * (x1 - x0)):
+            continue
+        # A nearby line of similar size supports treating this as prose.
+        # A standalone long title or a title followed by a short stack row
+        # still needs a read.
+        for l, t, r, b in boxes:
+            if (height <= abs(t - top) <= 2.8 * height and 0.8 * height <= b - t <= 1.2 * height
+                    and r - l >= 17 * (b - t) and abs(l + r - left - right) <= 4 * height
+                    and x0 <= l - 3 and r + 3 <= x1 and y0 <= t - 4 and b + 4 <= y1):
+                return True
+    return False
+
+
+def unclaimed_regions(geometry, ratio, cards, bodies=()):
+    (frame_width, frame_height), boxes = geometry
+    regions = []
+    for left, top, right, bottom in boxes:
+        h, w = bottom - top, right - left
+        if not (5 <= h and 18 <= w and 2.4 * h <= w):
+            continue
+        x, y = (left + right) / (2 * ratio), (top + bottom) / (2 * ratio)
+        if any(abs(x - card.center) <= card.width * 0.76
+               and -0.10 <= (y - card.header.y) / card.width <= 0.84 for card in cards):
+            continue
+        if h > 28 and (top <= h or bottom >= frame_height - h
+                       or left <= h / 2 or right >= frame_width - h / 2):
+            # A clipped title and the stack row below it can join into one region.
+            if h <= 65:
+                return None
+        if h > 65:
+            continue
+        if bodies and panel_prose((left, top, right, bottom), boxes, bodies):
+            continue
+        # A wide merged region or a crowded frame is ambiguous.
+        if w > 550 or len(regions) == 24:
+            return None
+        regions.append((left, top, right, bottom))
+    return regions
+
+
+def has_unclaimed_text(engine, image, ratio, regions, catalog):
+    strips = []
+    for left, top, right, bottom in regions:
+        h = bottom - top
+        patch = image.crop((max(0, round((left - 3) / ratio)), max(0, round((top - 4) / ratio)),
+                            min(image.width, round((right + 3) / ratio)),
+                            min(image.height, round((bottom + 4) / ratio)))).convert("L")
+        height = 32 if h <= 28 else 64
+        strips.append(patch.resize((max(1, round(height * patch.width / patch.height)), height),
+                                   Image.Resampling.BILINEAR))
+    if not strips:
+        return False
+    page = Image.new("L", (max(strip.width for strip in strips) + 18,
+                           sum(strip.height + 14 for strip in strips) + 7), 12)
+    y = 7
+    for strip in strips:
+        page.paste(strip, (8, y))
+        y += strip.height + 14
+    lines = join_title_fragments(engine.scan(page, 0), catalog)
+    if reliquary_headers(lines):
+        return True
+    for line in lines:
+        name, _ = label_quantity(line.text)
+        if STACK_HINT.search(line.text) or map_title(name) or catalog.exact(name):
+            return True
+    return False
+
+
+def read_partial_panels(engine, image, headings, catalog, threshold, start_job, view=None, geometry_job=None):
+    cards = [Card(heading) for heading in headings]
+    if view is not None and image.mode == "RGB":
+        ratio, channels = view.ratio, view.channels
+    else:
+        ratio = min(1, 1500 / max(image.size))
+        reduced = image.resize((round(image.width * ratio), round(image.height * ratio)), Image.Resampling.BOX)
+        channels = reduced.convert("RGB").split()
+    edges = list(panel_edges(channels, ratio))
+    if unexplained_panel_edges(channels, ratio, cards, edges):
+        if geometry_job is not None:
+            geometry_job.cancel()
+        return None
+
+    geometry = ocr_result(geometry_job, find_text_regions, engine, channels)
+    bodies = enclosed_panel_bodies(channels, ratio, cards, edges)
+    regions = unclaimed_regions(geometry, ratio, cards, bodies)
+    if regions is None:
+        return None
+    check_args = image, ratio, regions, catalog
+    check_job = start_job(has_unclaimed_text, *check_args) if start_job and regions else None
+    if check_job is None and regions and has_unclaimed_text(engine, *check_args):
+        return None
+    results = read_panels(engine, image, headings, cards, catalog, threshold, start_job, strict=True, partial=True)
+    if check_job is not None and ocr_result(check_job, has_unclaimed_text, engine, *check_args):
+        return None
+    items = [item for item, _, _ in results]
+    if any(item is None or item.quantity <= 0 or item.name == UNKNOWN_UNIQUE or item.name.startswith("Map (Tier")
+           or (is_gem(item.name, catalog.tags) and item.gem_corrupted is None) for item in items):
+        return None
+    return items
+
+
+def scan_reliquaries(engine, image, catalog, threshold, *, arkhon_vault=False, scan_info=None):
+    # A fallback can request the exact same broad footer after the panel pass.
+    # Coordinates are safe keys only within this one immutable frame.
+    token = GEM_FOOTER_READS.set({})
+    try:
+        return scan_frame(engine, image, catalog, threshold, arkhon_vault=arkhon_vault, scan_info=scan_info)
+    finally:
+        GEM_FOOTER_READS.reset(token)
+
+
+def scan_frame(engine, image, catalog, threshold, *, arkhon_vault=False, scan_info=None):
+    start_job = getattr(engine, "start_ocr_job", None)
+    locator = getattr(engine, "panel_locator", None)
+    view = panel_frame(image) if locator is not None else None
+    geometry_job = None
+    if start_job and view is not None and image.mode == "RGB" and len(locator.confirmed) < 4:
+        # Header OCR and the initial text-region search use the same frame but are independent.
+        geometry_job = start_job(find_text_regions, view.channels)
+    located = locate_headings(engine, image, view)
+    if geometry_job is not None and not 1 <= len(located) <= 3:
+        geometry_job.cancel()
+    if len(located) == 4:
+        results = read_panels(engine, image, located, [Card(heading) for heading in located],
+                              catalog, threshold, start_job, strict=True)
+        if all(item is not None and item.quantity > 0 for item, _, _ in results):
+            if scan_info is not None:
+                scan_info["path"] = "Panel crops"
+            return [item for item, _, _ in results], [], 4
+    elif 1 <= len(located) <= 3:
+        items = read_partial_panels(engine, image, located, catalog, threshold, start_job, view, geometry_job)
+        if items is not None:
+            if scan_info is not None:
+                scan_info["path"] = "Panel crops"
+            return items, [], len(items)
+
+    if scan_info is not None:
+        scan_info["path"] = "Full frame"
+    has_two_workers = start_job and engine.auxiliary_count == 2
+    fixed_job = color_job = None
+    if has_two_workers:
+        color_job = start_job(scan_colors, image)
+        fixed_job = start_job(scan_fixed_threshold, image)
     screen_lines = join_title_fragments(engine.scan(image, threshold), catalog)
     headings = reliquary_headers([*screen_lines, *located])
+    if color_job is None and len(headings) < 3 and start_job:
+        color_job = start_job(scan_colors, image)
     if len(headings) < 4:
-        screen_lines.extend(join_title_fragments(engine.scan(image, 158), catalog))
+        fixed_lines = ocr_result(fixed_job, scan_fixed_threshold, engine, image)
+        screen_lines.extend(join_title_fragments(fixed_lines, catalog))
         headings = reliquary_headers([*screen_lines, *located])
+    elif fixed_job is not None:
+        fixed_job.cancel()
     colored_lines = []
     if len(headings) < 3:
-        colored_lines = join_title_fragments(engine.scan(saturated_channels(image), 143), catalog)
+        color_text = ocr_result(color_job, scan_colors, engine, image)
+        colored_lines = join_title_fragments(color_text, catalog)
         screen_lines.extend(colored_lines)
         headings = reliquary_headers([*screen_lines, *located])
+    elif color_job is not None:
+        color_job.cancel()
     cards = [Card(heading) for heading in headings]
     items, unmatched, divination_cards = [], [], []
-    for card in cards:
-        item, label = read_card(engine, image, screen_lines, card, catalog, threshold,
-                                divination_cards=divination_cards)
+    results = read_panels(engine, image, screen_lines, cards, catalog, threshold,
+                          start_job if has_two_workers else None)
+    for card, (item, label, divination) in zip(cards, results):
+        if divination:
+            divination_cards.append(card)
         if item and item.quantity > 0:
             items.append(item)
         elif label:
@@ -1140,13 +1539,38 @@ def scan_reliquaries(engine, image, catalog, threshold, *, arkhon_vault=False):
     return items, list(dict.fromkeys(unmatched)), len(cards) + len(recovered) + len(unread_titles)
 
 
+class CropCache:
+    """Share exact crop reads between the OCR workers for this scanner."""
+    def __init__(self):
+        self.lock = Lock()
+        self.lines = OrderedDict()
+        self.capacity = 160
+
+    def get(self, key):
+        with self.lock:
+            cached = self.lines.get(key)
+            if cached is not None:
+                self.lines.move_to_end(key)
+                return list(cached)
+        return None
+
+    def put(self, key, lines):
+        with self.lock:
+            self.lines[key] = tuple(lines)
+            self.lines.move_to_end(key)
+            if len(self.lines) > self.capacity:
+                self.lines.popitem(last=False)
+
+
 class Engine:
     """One native Tesseract engine, used by one OCR worker at a time."""
-    def __init__(self, directory, library=None):
+    def __init__(self, directory, library=None, *, parallel_fallback=False):
         # A single scan worker handles short text lines. OpenMP scheduling dominates these reads.
         os.environ.setdefault("OMP_THREAD_LIMIT", "1")
         directory = Path(directory).resolve()
         native = directory / "native"
+        self.auxiliary = {}
+        self.executor = None
         if sys.platform == "win32":
             self.search_path = os.add_dll_directory(str(native))
             library = native / "tesseract50.dll"
@@ -1182,10 +1606,45 @@ class Engine:
         finally:
             os.chdir(original)
         self.panel_locator = make_panel_locator()
-        self.crop_cache = OrderedDict()
+        self.crop_cache = CropCache()
         self.pixel_buffer = None
+        if parallel_fallback:
+            cpu_count = getattr(os, "process_cpu_count", os.cpu_count)() or 1
+            workers = 2 if cpu_count >= 4 else min(1, cpu_count - 1)
+            for _ in range(workers):
+                # Initialize before starting workers because Tesseract setup temporarily changes cwd.
+                try:
+                    worker = Engine(directory, library)
+                except (OSError, RuntimeError):
+                    break
+                worker.crop_cache = self.crop_cache
+                self.auxiliary[worker] = None
+            if self.auxiliary:
+                self.crop_cache.capacity *= len(self.auxiliary) + 1
+                self.executor = ThreadPoolExecutor(max_workers=len(self.auxiliary), thread_name_prefix="vault-ocr")
+
+    @property
+    def auxiliary_count(self):
+        return len(self.auxiliary)
+
+    def start_ocr_job(self, task, *args):
+        if self.executor is None:
+            return None
+        for engine, previous in self.auxiliary.items():
+            # Leave a worker occupied by an unused pass until it finishes.
+            if previous is None or previous.done():
+                job = self.executor.submit(copy_context().run, task, engine, *args)
+                self.auxiliary[engine] = job
+                return job
+        return None
 
     def close(self):
+        if self.executor is not None:
+            self.executor.shutdown(cancel_futures=True)
+            self.executor = None
+        for engine in self.auxiliary:
+            engine.close()
+        self.auxiliary.clear()
         if self.api:
             self.lib.TessBaseAPIDelete(self.api)
             self.api = None
@@ -1195,14 +1654,12 @@ class Engine:
         if (mode in (6, 7) or image.mode == "L") and image.width * image.height <= 400_000:
             digest = blake2b(image.tobytes(), digest_size=16).digest()
             key = image.mode, image.size, digest, threshold, mode, whitelist
-            if key in self.crop_cache:
-                self.crop_cache.move_to_end(key)
-                return list(self.crop_cache[key])
+            cached = self.crop_cache.get(key)
+            if cached is not None:
+                return cached
         lines = self.recognize(image, threshold, mode, whitelist)
         if key is not None:
-            self.crop_cache[key] = tuple(lines)
-            if len(self.crop_cache) > 160:
-                self.crop_cache.popitem(last=False)
+            self.crop_cache.put(key, lines)
         return lines
 
     def recognize(self, image, threshold, mode, whitelist):

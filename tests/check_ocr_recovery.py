@@ -7,7 +7,11 @@ from unittest.mock import Mock, patch
 from app import App, DEFAULTS
 from ledger import read_log
 from ledger import Reward
-from ocr import Catalog, Line, items_without_heading, match_unique, scan_reliquaries
+from ocr import (
+    Catalog, Line, gem_level, items_without_heading, locate_headings, match_unique,
+    reward_details, scan_reliquaries, support_has_no_quality_row,
+)
+from panels import HeaderCrop, PanelLocator
 from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
@@ -17,6 +21,55 @@ assert match_unique(["Umbilicus Immor"], catalog.unique_bases["leatherbelt"]) ==
 assert match_unique(["Nycta's Lan"], catalog.unique_bases["crystalsceptre"]) == "Nycta's Lantern"
 assert match_unique(["Immortal"], {"Umbilicus Immortalis", "Immortal Flesh"}) is None
 assert match_unique(["Leather Belt"], catalog.unique_bases["leatherbelt"]) is None
+
+
+def check_header_cache():
+    original = HeaderCrop(12, 18, 212, 50, 1)
+    moved = HeaderCrop(66, 63, 266, 95, 1)
+    other = HeaderCrop(12, 105, 212, 137, 1)
+    patch_image = Image.new("RGB", (200, 32), "#47494f")
+    frame = Image.new("RGB", (320, 160))
+    for crop in (original, moved, other):
+        frame.paste(patch_image, crop.box)
+    reader = SimpleNamespace(
+        panel_locator=PanelLocator(),
+        scan=Mock(return_value=[Line("Forbidden Reliquary", 20, 7, 14, 94, 165)]),
+    )
+    with patch.object(reader.panel_locator, "candidates", return_value=[original]) as propose:
+        assert locate_headings(reader, frame) == [Line("Forbidden Reliquary", 22, 25, 14, 94, 165)]
+        assert reader.scan.call_count == 1
+        propose.return_value = [moved, other]
+        assert locate_headings(reader, frame) == [
+            Line("Forbidden Reliquary", 76, 70, 14, 94, 165),
+            Line("Forbidden Reliquary", 22, 112, 14, 94, 165),
+        ]
+        assert reader.scan.call_count == 1
+
+        # A one-pixel difference must go through the verifier, even at the same position.
+        frame.putpixel((other.left, other.top), (72, 73, 79))
+        reader.scan.return_value = []
+        for count in (2, 3):
+            assert locate_headings(reader, frame) == [Line("Forbidden Reliquary", 76, 70, 14, 94, 165)]
+            assert reader.scan.call_count == count
+            assert reader.scan.call_args.args[0].height == 47  # Only the unverified crop.
+        assert len(reader.panel_locator.header_reads) == 1
+
+
+check_header_cache()
+
+support = "Greater Spell Cascade Support"
+assert reward_details(support, ["Level: |", "Requires Level 72, 114 Int"], catalog) == {"gem_level": 1}
+assert gem_level("Requires Level 72, 114 Int") is None
+support_rows = [
+    Line("Level: 1", 280, 82, 16, 94, 72),
+    Line("Cost & Reservation Multiplier: 140%", 169, 106, 16, 94, 294),
+    Line("Requires Level 72, 114 Int", 214, 137, 16, 94, 204),
+]
+assert support_has_no_quality_row(support_rows)
+# A faint quality row that OCR missed leaves a gap before the requirements.
+gap = [*support_rows[:2], Line("Requires Level 72, 114 Int", 214, 161, 16, 94, 204)]
+assert not support_has_no_quality_row(gap)
+assert not support_has_no_quality_row([*support_rows, Line("Quality:", 260, 132, 16, 64, 59)])
 
 # Both title tokens are damaged and one card's header is hidden by a game tooltip.
 lines = [
